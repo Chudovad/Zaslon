@@ -1,31 +1,27 @@
-using Kordon.Application.Freezing;
-using Kordon.Infrastructure.Freezing;
-using Kordon.Infrastructure.Windows.Processes;
 using Kordon.Lab;
 
-if (args.Length < 3)
+switch (args)
 {
-    Console.WriteLine("Usage: Kordon.Lab freeze|resume <path to Kordon.TestApp.exe> <journal path> [seconds]");
-    return 1;
-}
-
-var locator = new TestAppLocator(args[1]);
-var suspender = new WindowsProcessSuspender();
-var freezer = new ProcessFreezer(suspender, new JsonFreezeJournal(args[2]));
-var command = new FreezeCommand(new WindowsProcessCatalog(), suspender, freezer, locator);
-
-await freezer.RecoverAsync(CancellationToken.None);
-Console.WriteLine($"recovered={freezer.Frozen.Count}");
-
-switch (args[0])
-{
-    case "freeze":
-        await command.RunAsync(TimeSpan.FromSeconds(int.Parse(args[3])), CancellationToken.None);
+    case ["freeze" or "resume", var executable, var journal, ..]:
+        await FreezeCommands.RunAsync(args[0], new TestAppLocator(executable), journal, args.ElementAtOrDefault(3));
         return 0;
-    case "resume":
-        await command.ResumeAsync(CancellationToken.None);
+    case ["status"]:
+        new FirewallCommands().PrintStatus();
+        return 0;
+    case ["unblock"]:
+        new FirewallCommands().Unblock();
+        return 0;
+    case ["block", var executable, .. var adapterIds]:
+        new FirewallCommands().Block(new TestAppLocator(executable), adapterIds);
         return 0;
     default:
-        Console.WriteLine($"Unknown command: {args[0]}");
+        Console.WriteLine("""
+            Usage:
+              Kordon.Lab freeze  <path to Kordon.TestApp.exe> <journal path> <seconds>
+              Kordon.Lab resume  <path to Kordon.TestApp.exe> <journal path>
+              Kordon.Lab status
+              Kordon.Lab unblock
+              Kordon.Lab block   <path to Kordon.TestApp.exe> [adapter id]...
+            """);
         return 1;
 }
