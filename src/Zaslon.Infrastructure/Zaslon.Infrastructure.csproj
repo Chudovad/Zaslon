@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <InternalsVisibleTo Include="Zaslon.Infrastructure.Tests" />
+    <ProjectReference Include="..\..\src\Zaslon.Application\Zaslon.Application.csproj" />
+  </ItemGroup>
+</Project>

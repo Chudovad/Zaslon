@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Zaslon.App/Zaslon.App.csproj" />
+    <Project Path="src/Zaslon.Application/Zaslon.Application.csproj" />
+    <Project Path="src/Zaslon.Contracts/Zaslon.Contracts.csproj" />
+    <Project Path="src/Zaslon.Domain/Zaslon.Domain.csproj" />
+    <Project Path="src/Zaslon.Infrastructure.Windows/Zaslon.Infrastructure.Windows.csproj" />
+    <Project Path="src/Zaslon.Infrastructure/Zaslon.Infrastructure.csproj" />
+    <Project Path="src/Zaslon.Service/Zaslon.Service.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Zaslon.App.Tests/Zaslon.App.Tests.csproj" />
+    <Project Path="tests/Zaslon.Application.Tests/Zaslon.Application.Tests.csproj" />
+    <Project Path="tests/Zaslon.Domain.Tests/Zaslon.Domain.Tests.csproj" />
+    <Project Path="tests/Zaslon.Infrastructure.Tests/Zaslon.Infrastructure.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Zaslon.TestApp/Zaslon.TestApp.csproj" />
+  </Folder>
+</Solution>

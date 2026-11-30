@@ -1,0 +1,67 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <ResourceDictionary>
+      <SolidColorBrush x:Key="SafeBrush" Color="#2E9E5B" />
+      <SolidColorBrush x:Key="AttentionBrush" Color="#E0A100" />
+      <SolidColorBrush x:Key="FrozenBrush" Color="#D13438" />
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="WarningTextBrush" Color="#8A6100" />
+          <SolidColorBrush x:Key="ErrorTextBrush" Color="#C42B1C" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="WarningTextBrush" Color="#E0A100" />
+          <SolidColorBrush x:Key="ErrorTextBrush" Color="#FF7A70" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <Style Selector=":is(TextBlock)">
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.title">
+    <Setter Property="FontSize" Value="22" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.header">
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector=":is(TextBlock).hint">
+    <Setter Property="Opacity" Value="0.7" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style Selector=":is(TextBlock).error">
+    <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}" />
+  </Style>
+  <Style Selector=":is(TextBlock).warning">
+    <Setter Property="Foreground" Value="{DynamicResource WarningTextBrush}" />
+  </Style>
+  <Style Selector="StackPanel.page">
+    <Setter Property="Margin" Value="24,20" />
+    <Setter Property="Spacing" Value="24" />
+  </Style>
+  <Style Selector="StackPanel.group">
+    <Setter Property="Spacing" Value="8" />
+  </Style>
+  <Style Selector="Ellipse.safe">
+    <Setter Property="Fill" Value="{StaticResource SafeBrush}" />
+  </Style>
+  <Style Selector="Ellipse.attention">
+    <Setter Property="Fill" Value="{StaticResource AttentionBrush}" />
+  </Style>
+  <Style Selector="Ellipse.frozen">
+    <Setter Property="Fill" Value="{StaticResource FrozenBrush}" />
+  </Style>
+  <Style Selector="TabControl.sections">
+    <Setter Property="TabStripPlacement" Value="Left" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="TabControl.sections > TabItem">
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="Padding" Value="16,0" />
+  </Style>
+</Styles>
