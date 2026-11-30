@@ -5,6 +5,10 @@
     <Project Path="src/Kordon.Infrastructure.Windows/Kordon.Infrastructure.Windows.csproj" />
     <Project Path="src/Kordon.Infrastructure/Kordon.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kordon.Application.Tests/Kordon.Application.Tests.csproj" />
+    <Project Path="tests/Kordon.Domain.Tests/Kordon.Domain.Tests.csproj" />
+  </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Kordon.Lab/Kordon.Lab.csproj" />
     <Project Path="tools/Kordon.TestApp/Kordon.TestApp.csproj" />

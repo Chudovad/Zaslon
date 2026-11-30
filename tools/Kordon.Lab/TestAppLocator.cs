@@ -25,7 +25,7 @@ internal sealed class TestAppLocator
 
     public IReadOnlyList<ProcessInfo> Find(IReadOnlyList<ProcessInfo> processes)
     {
-        var targets = new ProcessTree(processes).CollectWithDescendants(IsTestApp);
+        var targets = new ProcessTree(processes).CollectWithDescendants(IsTestApp, _ => false);
         var unexpected = targets.FirstOrDefault(target => !IsAllowed(target));
         return unexpected is null
             ? targets

@@ -12,8 +12,13 @@ public sealed class ProcessTree
         _childrenByParentPid = processes.ToLookup(process => process.ParentPid);
     }
 
-    /// <summary>Returns matching processes and all their descendants, parents before children.</summary>
-    public IReadOnlyList<ProcessInfo> CollectWithDescendants(Func<ProcessInfo, bool> isRoot)
+    /// <summary>
+    /// Returns roots and all their descendants, parents before children.
+    /// An excluded process is skipped together with its descendants, unless they are roots themselves.
+    /// </summary>
+    public IReadOnlyList<ProcessInfo> CollectWithDescendants(
+        Func<ProcessInfo, bool> isRoot,
+        Func<ProcessInfo, bool> isExcluded)
     {
         var collected = new List<ProcessInfo>();
         var seen = new HashSet<ProcessIdentity>();
@@ -21,7 +26,7 @@ public sealed class ProcessTree
 
         while (queue.TryDequeue(out var process))
         {
-            if (!seen.Add(process.Identity))
+            if (isExcluded(process) || !seen.Add(process.Identity))
             {
                 continue;
             }
