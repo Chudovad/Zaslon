@@ -18,16 +18,21 @@ public sealed class FreezeExemptions
     ];
 
     /// <summary>The Cowork service runs a virtual machine that may hang when its host is frozen.</summary>
-    private static readonly string[] VirtualMachineHosts = ["cowork-svc"];
+    private static readonly HashSet<string> FilteredOnly = new(StringComparer.OrdinalIgnoreCase) { "cowork-svc" };
 
-    private readonly HashSet<string> _names;
+    private readonly HashSet<string> _untouchable;
 
     public FreezeExemptions(IEnumerable<string> userNames)
     {
-        IEnumerable<string> names = [.. OwnNames, .. SystemNames, .. VirtualMachineHosts, .. userNames];
-        _names = names.Select(ExecutableName.Normalize).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        IEnumerable<string> names = [.. OwnNames, .. SystemNames, .. userNames];
+        _untouchable = names.Select(ExecutableName.Normalize).ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
 
     public bool Contains(ProcessInfo process) =>
-        process.Pid <= LastSystemPid || _names.Contains(ExecutableName.Normalize(process.Name));
+        process.Pid <= LastSystemPid
+        || IsUntouchable(process.Name)
+        || FilteredOnly.Contains(ExecutableName.Normalize(process.Name));
+
+    /// <summary>Neither frozen nor restricted by the firewall.</summary>
+    public bool IsUntouchable(string executableName) => _untouchable.Contains(ExecutableName.Normalize(executableName));
 }

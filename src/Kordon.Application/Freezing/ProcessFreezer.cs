@@ -21,6 +21,14 @@ public sealed class ProcessFreezer(IProcessSuspender suspender, IFreezeJournal j
         await SaveAsync(cancellationToken);
     }
 
+    /// <summary>Resumes processes frozen by a previous run without completing interrupted freezes.</summary>
+    public async Task ResumeRecordedAsync(CancellationToken cancellationToken)
+    {
+        var recorded = await journal.LoadAsync(cancellationToken);
+        _frozen.UnionWith(recorded.Where(identity => suspender.GetState(identity) == ProcessRunState.Suspended));
+        await ResumeAllAsync(cancellationToken);
+    }
+
     /// <summary>Freezes processes that are not frozen yet and returns the ones frozen by this call.</summary>
     public async Task<IReadOnlyList<ProcessIdentity>> FreezeAsync(
         IEnumerable<ProcessIdentity> processes,
@@ -45,10 +53,14 @@ public sealed class ProcessFreezer(IProcessSuspender suspender, IFreezeJournal j
     }
 
     /// <summary>Resumes everything. Processes that could not be resumed stay in the journal.</summary>
-    public async Task ResumeAllAsync(CancellationToken cancellationToken)
+    public Task ResumeAllAsync(CancellationToken cancellationToken) => ResumeExceptAsync(new HashSet<ProcessIdentity>(), cancellationToken);
+
+    public async Task ResumeExceptAsync(IReadOnlySet<ProcessIdentity> keep, CancellationToken cancellationToken)
     {
-        _frozen.RemoveWhere(IsReleased);
-        await SaveAsync(cancellationToken);
+        if (_frozen.RemoveWhere(identity => !keep.Contains(identity) && IsReleased(identity)) > 0)
+        {
+            await SaveAsync(cancellationToken);
+        }
     }
 
     private bool EnsureSuspended(ProcessIdentity identity) => suspender.GetState(identity) switch

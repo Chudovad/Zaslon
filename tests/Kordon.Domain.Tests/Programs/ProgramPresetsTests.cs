@@ -14,7 +14,7 @@ public sealed class ProgramPresetsTests
         var process = Process(name, path);
 
         Assert.True(ProgramPresets.Claude.Matches(process));
-        Assert.True(ProgramPresets.Claude.MatchesExecutable(process));
+        Assert.True(ProgramPresets.Claude.MatchesExecutable(path));
     }
 
     [Fact]
@@ -26,7 +26,7 @@ public sealed class ProgramPresetsTests
         };
 
         Assert.True(ProgramPresets.Claude.Matches(process));
-        Assert.False(ProgramPresets.Claude.MatchesExecutable(process));
+        Assert.False(ProgramPresets.Claude.MatchesExecutable(process.Path!));
     }
 
     [Theory]

@@ -4,25 +4,25 @@ namespace Kordon.Domain.Programs;
 
 public sealed record ProcessMatcher(MatchKind Kind, string Pattern)
 {
-    /// <summary>A command line identifies a process, not its executable: blocking node.exe would block every node.</summary>
-    public bool IdentifiesExecutable => Kind != MatchKind.CommandLinePart;
-
-    public bool Matches(ProcessInfo process)
+    public bool Matches(ProcessInfo process) => Kind switch
     {
-        if (string.IsNullOrWhiteSpace(Pattern))
-        {
-            return false;
-        }
+        MatchKind.ExecutableName => IsNamed(process.Name),
+        MatchKind.PathPart => IsPartOf(process.Path),
+        MatchKind.CommandLinePart => IsPartOf(process.CommandLine),
+        _ => false,
+    };
 
-        return Kind switch
-        {
-            MatchKind.ExecutableName => ExecutableName.AreEqual(process.Name, Pattern),
-            MatchKind.PathPart => ContainsPattern(process.Path),
-            MatchKind.CommandLinePart => ContainsPattern(process.CommandLine),
-            _ => false,
-        };
-    }
+    /// <summary>A command line identifies a process, not its executable: blocking node.exe would block every node.</summary>
+    public bool MatchesExecutable(string path) => Kind switch
+    {
+        MatchKind.ExecutableName => IsNamed(Path.GetFileName(path)),
+        MatchKind.PathPart => IsPartOf(path),
+        _ => false,
+    };
 
-    private bool ContainsPattern(string? text) =>
-        text is not null && text.Contains(Pattern, StringComparison.OrdinalIgnoreCase);
+    private bool IsNamed(string name) =>
+        !string.IsNullOrWhiteSpace(Pattern) && ExecutableName.AreEqual(name, Pattern);
+
+    private bool IsPartOf(string? text) =>
+        !string.IsNullOrWhiteSpace(Pattern) && text is not null && text.Contains(Pattern, StringComparison.OrdinalIgnoreCase);
 }
