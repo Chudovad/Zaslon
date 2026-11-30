@@ -10,10 +10,10 @@ foreach ($project in 'Service', 'App') {
         Remove-Item $output -Recurse -Force
     }
 
-    $source = Join-Path $root "src\Kordon.$project\Kordon.$project.csproj"
+    $source = Join-Path $root "src\Zaslon.$project\Zaslon.$project.csproj"
     & dotnet publish $source --configuration Release --runtime win-x64 --self-contained true --output $output --nologo
     if ($LASTEXITCODE -ne 0) {
-        throw "Не удалось собрать Kordon.$project."
+        throw "Не удалось собрать Zaslon.$project."
     }
 
     # Отладочные символы сторонних библиотек занимают половину папки.

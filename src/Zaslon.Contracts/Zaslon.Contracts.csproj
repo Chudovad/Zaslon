@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Zaslon.Domain\Zaslon.Domain.csproj" />
+  </ItemGroup>
+</Project>

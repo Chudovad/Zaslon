@@ -1,6 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup>
-    <InternalsVisibleTo Include="Kordon.Infrastructure.Tests" />
-    <ProjectReference Include="..\..\src\Kordon.Application\Kordon.Application.csproj" />
-  </ItemGroup>
-</Project>

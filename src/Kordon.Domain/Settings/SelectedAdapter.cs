@@ -1,4 +1,0 @@
-namespace Kordon.Domain.Settings;
-
-/// <summary>Found by id; by name together with description when the VPN client has recreated the adapter.</summary>
-public sealed record SelectedAdapter(Guid Id, string Name, string Description);

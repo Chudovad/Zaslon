@@ -1,4 +1,4 @@
-﻿# Снимает все блокировки и удаляет Kordon.
+﻿# Снимает все блокировки и удаляет Zaslon.
 param(
     # Удалить и настройки с журналом.
     [switch]$RemoveData
@@ -17,7 +17,7 @@ function Remove-Blocks {
 }
 
 function Remove-Service {
-    if (Get-KordonService) {
+    if (Get-ZaslonService) {
         Invoke-Native sc.exe @('delete', $ServiceName)
     }
 }
@@ -38,9 +38,9 @@ function Remove-Folder([string]$Path) {
 }
 
 Assert-Administrator
-Stop-KordonApp
+Stop-ZaslonApp
 Remove-Blocks
-Stop-KordonService
+Stop-ZaslonService
 Remove-Service
 Remove-Autostart
 Remove-Folder $InstallFolder
@@ -49,4 +49,4 @@ if ($RemoveData) {
     Remove-Folder $DataFolder
 }
 
-Write-Host 'Kordon удалён.'
+Write-Host 'Zaslon удалён.'

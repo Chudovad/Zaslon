@@ -1,4 +1,4 @@
-﻿# Собирает и устанавливает Kordon. Повторный запуск обновляет установленную версию.
+﻿# Собирает и устанавливает Zaslon. Повторный запуск обновляет установленную версию.
 # Программы из списка защиты при обновлении остаются под правилами фаервола.
 param(
     # Чьи программы защищать. По умолчанию - пользователь, который сидит за компьютером.
@@ -40,7 +40,7 @@ function Protect-Data {
 
 function Register-Service([string]$Sid) {
     $command = "`"$ServiceExe`" --user $Sid"
-    if (Get-KordonService) {
+    if (Get-ZaslonService) {
         $service = Get-CimInstance Win32_Service -Filter "Name='$ServiceName'"
         $result = Invoke-CimMethod $service -MethodName Change -Arguments @{ PathName = $command; StartMode = 'Automatic' }
         if ($result.ReturnValue -ne 0) {
@@ -48,7 +48,7 @@ function Register-Service([string]$Sid) {
         }
     }
     else {
-        New-Service -Name $ServiceName -BinaryPathName $command -DisplayName 'Kordon' -StartupType Automatic -DependsOn 'BFE' `
+        New-Service -Name $ServiceName -BinaryPathName $command -DisplayName 'Zaslon' -StartupType Automatic -DependsOn 'BFE' `
             -Description 'Замораживает выбранные программы, когда сеть не разрешена.' | Out-Null
     }
 
@@ -77,8 +77,8 @@ function Set-ElevatedShortcut([string]$Path) {
 
 function Add-Shortcuts {
     New-Item $MenuFolder -ItemType Directory -Force | Out-Null
-    New-Shortcut 'Kordon' $AppExe '' | Out-Null
-    $unblock = New-Shortcut 'Снять все блокировки Kordon' $env:ComSpec "/k `"`"$ServiceExe`" --unblock`""
+    New-Shortcut 'Zaslon' $AppExe '' | Out-Null
+    $unblock = New-Shortcut 'Снять все блокировки Zaslon' $env:ComSpec "/k `"`"$ServiceExe`" --unblock`""
     Set-ElevatedShortcut $unblock
 }
 
@@ -86,12 +86,12 @@ Assert-Administrator
 $sid = Get-UserSid $UserName
 & (Join-Path $PSScriptRoot 'Publish.ps1')
 
-Stop-KordonApp
-Stop-KordonService
+Stop-ZaslonApp
+Stop-ZaslonService
 Copy-Program
 Protect-Data
 Register-Service $sid
 Add-Shortcuts
 Start-Service -Name $ServiceName
 
-Write-Host "Kordon установлен для $UserName. Откройте его из меню «Пуск» и подтвердите настройку."
+Write-Host "Zaslon установлен для $UserName. Откройте его из меню «Пуск» и подтвердите настройку."

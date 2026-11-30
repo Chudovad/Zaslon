@@ -1,12 +1,12 @@
 ﻿# Общие пути и действия для установки и удаления.
 $ErrorActionPreference = 'Stop'
 
-$ServiceName = 'Kordon'
-$InstallFolder = Join-Path $env:ProgramFiles 'Kordon'
-$DataFolder = Join-Path $env:ProgramData 'Kordon'
-$ServiceExe = Join-Path $InstallFolder 'Service\Kordon.Service.exe'
-$AppExe = Join-Path $InstallFolder 'App\Kordon.App.exe'
-$MenuFolder = Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'Kordon'
+$ServiceName = 'Zaslon'
+$InstallFolder = Join-Path $env:ProgramFiles 'Zaslon'
+$DataFolder = Join-Path $env:ProgramData 'Zaslon'
+$ServiceExe = Join-Path $InstallFolder 'Service\Zaslon.Service.exe'
+$AppExe = Join-Path $InstallFolder 'App\Zaslon.App.exe'
+$MenuFolder = Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'Zaslon'
 $RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run'
 
 function Assert-Administrator {
@@ -24,13 +24,13 @@ function Invoke-Native([string]$Path, [string[]]$Arguments) {
     }
 }
 
-function Get-KordonService {
+function Get-ZaslonService {
     Get-Service -Name $ServiceName -ErrorAction SilentlyContinue
 }
 
 # Закрывает только установленное окно: отладочное запускается из другой папки.
-function Stop-KordonApp {
-    $running = Get-Process -Name 'Kordon.App' -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $AppExe }
+function Stop-ZaslonApp {
+    $running = Get-Process -Name 'Zaslon.App' -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $AppExe }
     if ($running) {
         $running | Stop-Process -Force
         $running | Wait-Process -Timeout 10
@@ -38,14 +38,14 @@ function Stop-KordonApp {
 }
 
 # Обычная остановка не размораживает программы и не снимает правила.
-function Stop-KordonService {
-    $service = Get-KordonService
+function Stop-ZaslonService {
+    $service = Get-ZaslonService
     if ($service -and $service.Status -ne 'Stopped') {
         Stop-Service -Name $ServiceName
         $service.WaitForStatus('Stopped', [TimeSpan]::FromSeconds(30))
     }
 
-    Get-Process -Name 'Kordon.Service' -ErrorAction SilentlyContinue |
+    Get-Process -Name 'Zaslon.Service' -ErrorAction SilentlyContinue |
         Where-Object { $_.Path -eq $ServiceExe } |
         Wait-Process -Timeout 10
 }
