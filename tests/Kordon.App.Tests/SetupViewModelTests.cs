@@ -1,5 +1,6 @@
 using Kordon.App.ViewModels;
 using Kordon.Contracts;
+using Kordon.Domain.Network;
 using Kordon.Domain.Settings;
 
 namespace Kordon.App.Tests;
@@ -13,6 +14,7 @@ public sealed class SetupViewModelTests
     {
         _setup = new SetupViewModel(_client);
         _client.Receive(new KordonSettings());
+        _client.Receive(new NetworkAdapter(Guid.NewGuid(), "Vpn", "Tunnel", IsUp: true, InstanceId: 1));
         _client.Receive(Statuses.NotConfigured with { V4Address = "203.0.113.7", V4Country = "DE" });
     }
 
@@ -29,9 +31,21 @@ public sealed class SetupViewModelTests
     public void A_program_is_required()
     {
         _setup.IsV4Allowed = true;
+        _setup.VpnExit.IsProxy = true;
         Assert.False(_setup.ConfirmCommand.CanExecute(null));
 
         _setup.Presets.Items[0].IsSelected = true;
+        Assert.True(_setup.ConfirmCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void A_way_to_the_network_is_required()
+    {
+        _setup.IsV4Allowed = true;
+        _setup.Executables.TryAdd("app.exe");
+        Assert.False(_setup.ConfirmCommand.CanExecute(null));
+
+        _setup.VpnExit.Adapters.Items[0].IsSelected = true;
         Assert.True(_setup.ConfirmCommand.CanExecute(null));
     }
 
@@ -50,6 +64,7 @@ public sealed class SetupViewModelTests
     public async Task Confirmation_saves_what_was_chosen()
     {
         _setup.IsV4Allowed = true;
+        _setup.VpnExit.Adapters.Items[0].IsSelected = true;
         _setup.Executables.TryAdd("app.exe");
         await _setup.ConfirmCommand.ExecuteAsync(null);
 
@@ -57,6 +72,7 @@ public sealed class SetupViewModelTests
         Assert.True(settings.IsConfirmed);
         Assert.Equal(["203.0.113.7"], settings.AllowedAddresses);
         Assert.Empty(settings.AllowedCountries);
+        Assert.Equal("Vpn", Assert.Single(settings.Adapters).Name);
         Assert.Equal("app", Assert.Single(settings.CustomPrograms).Name);
     }
 }

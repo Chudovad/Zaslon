@@ -1,4 +1,5 @@
 using Kordon.App.ViewModels;
+using Kordon.Contracts;
 using Kordon.Domain.Network;
 using Kordon.Domain.Settings;
 
@@ -23,8 +24,8 @@ public sealed class SettingsViewModelTests
     {
         _client.Receive(Ethernet);
 
-        Assert.Equal(Vpn.Id, Assert.Single(_page.Adapters.Selected).Id);
-        Assert.Equal(2, _page.Adapters.Items.Count);
+        Assert.Equal(Vpn.Id, Assert.Single(_page.VpnExit.Selected).Id);
+        Assert.Equal(2, _page.VpnExit.Adapters.Items.Count);
         Assert.False(_page.IsDirty);
     }
 
@@ -32,11 +33,42 @@ public sealed class SettingsViewModelTests
     public void Unsaved_choice_survives_a_new_adapter()
     {
         _client.Receive(Vpn);
-        _page.Adapters.Items[0].IsSelected = false;
+        _page.VpnExit.Adapters.Items[0].IsSelected = false;
         _client.Receive(Vpn, Ethernet);
 
-        Assert.Empty(_page.Adapters.Selected);
+        Assert.Empty(_page.VpnExit.Selected);
         Assert.True(_page.IsDirty);
+    }
+
+    [Fact]
+    public async Task Programs_are_not_cut_off_by_accident()
+    {
+        _client.Receive(Vpn);
+        _page.VpnExit.Adapters.Items[0].IsSelected = false;
+        await _page.SaveCommand.ExecuteAsync(null);
+        Assert.Equal(VpnExitViewModel.MissingChoice, _page.Error);
+        Assert.Empty(_client.Sent);
+
+        _page.VpnExit.IsProxy = true;
+        await _page.SaveCommand.ExecuteAsync(null);
+        Assert.Empty(Assert.IsType<SaveSettingsMessage>(Assert.Single(_client.Sent)).Settings.Adapters);
+    }
+
+    [Fact]
+    public void Adapter_that_leads_to_the_internet_is_first()
+    {
+        _client.Receive(Ethernet, Vpn with { LeadsToInternet = true });
+
+        Assert.Equal("Vpn", _page.VpnExit.Adapters.Items[0].Title);
+    }
+
+    [Fact]
+    public void Saved_settings_without_an_adapter_mean_a_proxy()
+    {
+        _client.Receive(new KordonSettings { IsConfirmed = true });
+
+        Assert.True(_page.VpnExit.IsProxy);
+        Assert.False(_page.IsDirty);
     }
 
     [Theory]

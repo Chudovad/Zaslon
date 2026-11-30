@@ -13,11 +13,11 @@ internal sealed partial class SettingsViewModel : SettingsPageViewModel
     public SettingsViewModel(IServiceClient client, IAutostart? autostart) : base(client)
     {
         _autostart = autostart;
-        Adapters.Changed += OnEdited;
+        VpnExit.Changed += OnEdited;
         client.AdaptersChanged += ReloadAdapters;
     }
 
-    public SelectionViewModel<SelectedAdapter> Adapters { get; } = new();
+    public VpnExitViewModel VpnExit { get; } = new();
 
     public IReadOnlyList<CheckModeOption> CheckModes => CheckModeOption.All;
 
@@ -57,7 +57,8 @@ internal sealed partial class SettingsViewModel : SettingsPageViewModel
 
     protected override void Load(KordonSettings settings)
     {
-        Adapters.Load(AdapterOptions.Create(Client.Adapters, settings.Adapters));
+        VpnExit.IsProxy = settings is { IsConfirmed: true, Adapters.Count: 0 };
+        VpnExit.Load(Client.Adapters, settings.Adapters);
         CheckMode = CheckModeOption.Get(settings.CheckMode);
         SafeInterval = settings.SafeIntervalSeconds;
         UnsafeInterval = settings.UnsafeIntervalSeconds;
@@ -68,7 +69,7 @@ internal sealed partial class SettingsViewModel : SettingsPageViewModel
 
     protected override KordonSettings Apply(KordonSettings settings) => settings with
     {
-        Adapters = Adapters.Selected,
+        Adapters = VpnExit.Selected,
         CheckMode = CheckMode.Mode,
         SafeIntervalSeconds = (int)(SafeInterval ?? settings.SafeIntervalSeconds),
         UnsafeIntervalSeconds = (int)(UnsafeInterval ?? settings.UnsafeIntervalSeconds),
@@ -77,7 +78,9 @@ internal sealed partial class SettingsViewModel : SettingsPageViewModel
         ProtectedHosts = Lines.Split(ProtectedHosts),
     };
 
-    protected override string? Validate() => SettingsValidation.FindError(Apply(new KordonSettings()));
+    protected override string? Validate() => VpnExit.IsChosen
+        ? SettingsValidation.FindError(Apply(new KordonSettings()))
+        : VpnExitViewModel.MissingChoice;
 
     partial void OnCheckModeChanged(CheckModeOption value) => OnEdited();
 
@@ -93,5 +96,5 @@ internal sealed partial class SettingsViewModel : SettingsPageViewModel
 
     /// <summary>Keeps the choice, saved or not.</summary>
     private void ReloadAdapters() =>
-        Adapters.Load(AdapterOptions.Create(Client.Adapters, IsDirty ? Adapters.Selected : Client.Settings?.Adapters ?? []));
+        VpnExit.Load(Client.Adapters, IsDirty ? VpnExit.Adapters.Selected : Client.Settings?.Adapters ?? []);
 }

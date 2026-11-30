@@ -18,14 +18,14 @@ internal sealed partial class SetupViewModel : ObservableObject
         Presets.Load(PresetOptions.Create([]));
         Presets.Changed += OnChoiceChanged;
         Executables.Changed += OnChoiceChanged;
-        Adapters.Changed += OnChoiceChanged;
+        VpnExit.Changed += OnChoiceChanged;
         client.StatusChanged += UpdateAddresses;
         client.AdaptersChanged += ReloadAdapters;
         UpdateAddresses();
         ReloadAdapters();
     }
 
-    public SelectionViewModel<SelectedAdapter> Adapters { get; } = new();
+    public VpnExitViewModel VpnExit { get; } = new();
 
     public SelectionViewModel<string> Presets { get; } = new();
 
@@ -60,10 +60,10 @@ internal sealed partial class SetupViewModel : ObservableObject
 
     public bool IsAddressUnknown => V4 is null && V6 is null;
 
-    public bool HasNoAdapter => Adapters.Selected.Count == 0;
-
     private bool CanConfirm =>
-        (IsV4Allowed || IsV6Allowed || IsCountryAllowed) && (Presets.Selected.Count > 0 || Executables.Values.Count > 0);
+        (IsV4Allowed || IsV6Allowed || IsCountryAllowed)
+        && VpnExit.IsChosen
+        && (Presets.Selected.Count > 0 || Executables.Values.Count > 0);
 
     /// <summary>A changed address must be confirmed again: it may already be the real one.</summary>
     private void UpdateAddresses()
@@ -78,15 +78,11 @@ internal sealed partial class SetupViewModel : ObservableObject
 
     private void ReloadAdapters()
     {
-        Adapters.Load(AdapterOptions.Create(_client.Adapters, Adapters.Selected));
+        VpnExit.Load(_client.Adapters, VpnExit.Adapters.Selected);
         OnChoiceChanged();
     }
 
-    private void OnChoiceChanged()
-    {
-        OnPropertyChanged(nameof(HasNoAdapter));
-        ConfirmCommand.NotifyCanExecuteChanged();
-    }
+    private void OnChoiceChanged() => ConfirmCommand.NotifyCanExecuteChanged();
 
     [RelayCommand]
     private Task CheckAsync() => SendAsync(new CheckNowMessage());
@@ -100,7 +96,7 @@ internal sealed partial class SetupViewModel : ObservableObject
         IsConfirmed = true,
         AllowedAddresses = [.. GetAllowed(IsV4Allowed, V4), .. GetAllowed(IsV6Allowed, V6)],
         AllowedCountries = [.. GetAllowed(IsCountryAllowed, Country)],
-        Adapters = Adapters.Selected,
+        Adapters = VpnExit.Selected,
         EnabledPresets = Presets.Selected,
         CustomPrograms = [.. Executables.Values.Select(CustomProgram.FromExecutable)],
     };

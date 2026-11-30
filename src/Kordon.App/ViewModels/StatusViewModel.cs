@@ -4,6 +4,7 @@ using Kordon.App.Services;
 using Kordon.App.Texts;
 using Kordon.Contracts;
 using Kordon.Domain.Protection;
+using Kordon.Domain.Settings;
 
 namespace Kordon.App.ViewModels;
 
@@ -15,6 +16,7 @@ internal sealed partial class StatusViewModel : ObservableObject
     {
         _client = client;
         client.StatusChanged += Update;
+        client.SettingsChanged += Update;
         Update();
     }
 
@@ -42,6 +44,10 @@ internal sealed partial class StatusViewModel : ObservableObject
     [ObservableProperty]
     public partial string Services { get; private set; } = string.Empty;
 
+    /// <summary>Where the firewall lets programs go.</summary>
+    [ObservableProperty]
+    public partial string Exit { get; private set; } = string.Empty;
+
     [ObservableProperty]
     public partial string Programs { get; private set; } = string.Empty;
 
@@ -63,9 +69,17 @@ internal sealed partial class StatusViewModel : ObservableObject
             ? "нет"
             : StatusTexts.FormatAddress(status?.V6Address, status?.V6Country);
         Services = status is { Services.Count: > 0 } ? string.Join('\n', status.Services) : "не проверялись";
+        Exit = DescribeExit(_client.Settings);
         Programs = DescribePrograms(status);
         FirewallError = status?.FirewallError;
     }
+
+    private static string DescribeExit(KordonSettings? settings) => settings switch
+    {
+        null or { IsConfirmed: false } => "не настроен",
+        { Adapters.Count: 0 } => "только системный прокси, без него интернета у программ нет",
+        _ => string.Join(", ", settings.Adapters.Select(adapter => adapter.Name)),
+    };
 
     private static string DescribePrograms(ProtectionStatus? status)
     {

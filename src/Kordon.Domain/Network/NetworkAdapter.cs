@@ -1,4 +1,6 @@
 namespace Kordon.Domain.Network;
 
 /// <param name="InstanceId">Changes when the adapter is recreated, even if <paramref name="Id"/> stays.</param>
-public sealed record NetworkAdapter(Guid Id, string Name, string Description, bool IsUp, ulong InstanceId);
+/// <param name="LeadsToInternet">Traffic to the internet goes through it now.</param>
+public sealed record NetworkAdapter(
+    Guid Id, string Name, string Description, bool IsUp, ulong InstanceId, bool LeadsToInternet = false);

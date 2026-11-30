@@ -38,15 +38,17 @@
         <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
       </StackPanel>
 
-      <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="24" RowSpacing="12">
+      <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="24" RowSpacing="12">
         <TextBlock Classes="hint" Text="IPv4" />
         <SelectableTextBlock Grid.Column="1" Text="{Binding V4}" />
         <TextBlock Classes="hint" Grid.Row="1" Text="IPv6" />
         <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="{Binding V6}" />
         <TextBlock Classes="hint" Grid.Row="2" Text="Защищаемые сервисы" />
         <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Services}" />
-        <TextBlock Classes="hint" Grid.Row="3" Text="Программы" />
-        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Programs}" />
+        <TextBlock Classes="hint" Grid.Row="3" Text="Выход в сеть" />
+        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Exit}" />
+        <TextBlock Classes="hint" Grid.Row="4" Text="Программы" />
+        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Programs}" />
       </Grid>
 
       <TextBlock Classes="error" Text="{Binding FirewallError, StringFormat='Фаервол: {0}'}"

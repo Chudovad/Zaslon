@@ -13,11 +13,7 @@
           <TextBlock Classes="hint" Text="Служба защищает программы и без окна. Без него нет значка и уведомлений." />
         </StackPanel>
 
-        <StackPanel Classes="group">
-          <TextBlock Classes="header" Text="Адаптеры VPN" />
-          <TextBlock Classes="hint" Text="Защищаемые программы выходят в сеть только через выбранные адаптеры. Если не выбран ни один, им доступны только этот компьютер и локальная сеть: так нужно, когда VPN работает как системный прокси." />
-          <v:OptionsView Items="{Binding Adapters.Items}" />
-        </StackPanel>
+        <v:VpnExitView DataContext="{Binding VpnExit}" />
 
         <StackPanel Classes="group">
           <TextBlock Classes="header" Text="Что проверять" />

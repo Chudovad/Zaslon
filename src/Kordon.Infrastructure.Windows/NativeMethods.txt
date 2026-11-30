@@ -35,6 +35,7 @@ FWP_V4_ADDR_AND_MASK
 FWP_V6_ADDR_AND_MASK
 WIN32_ERROR
 GetIpForwardTable2
+GetBestRoute2
 FreeMibTable
 NotifyRouteChange2
 CancelMibChangeNotify2
