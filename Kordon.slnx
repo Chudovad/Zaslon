@@ -1,1 +1,12 @@
-<Solution />
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kordon.Application/Kordon.Application.csproj" />
+    <Project Path="src/Kordon.Domain/Kordon.Domain.csproj" />
+    <Project Path="src/Kordon.Infrastructure.Windows/Kordon.Infrastructure.Windows.csproj" />
+    <Project Path="src/Kordon.Infrastructure/Kordon.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Kordon.Lab/Kordon.Lab.csproj" />
+    <Project Path="tools/Kordon.TestApp/Kordon.TestApp.csproj" />
+  </Folder>
+</Solution>

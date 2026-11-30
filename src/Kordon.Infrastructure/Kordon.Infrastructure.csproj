@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Kordon.Application\Kordon.Application.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,7 @@
+CreateToolhelp32Snapshot
+Process32FirstW
+Process32NextW
+OpenProcess
+OpenThread
+GetProcessTimes
+QueryFullProcessImageName

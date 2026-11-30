@@ -1,0 +1,53 @@
+using System.Runtime.CompilerServices;
+using Kordon.Application.Abstractions;
+using Kordon.Domain.Processes;
+using Microsoft.Win32.SafeHandles;
+using Windows.Win32;
+using Windows.Win32.System.Diagnostics.ToolHelp;
+using Windows.Win32.System.Threading;
+
+namespace Kordon.Infrastructure.Windows.Processes;
+
+public sealed class WindowsProcessCatalog : IProcessCatalog
+{
+    private const int MaxPathLength = 32_768;
+
+    public IReadOnlyList<ProcessInfo> List()
+    {
+        using var snapshot = PInvoke.CreateToolhelp32Snapshot_SafeHandle(CREATE_TOOLHELP_SNAPSHOT_FLAGS.TH32CS_SNAPPROCESS, 0);
+        var processes = new List<ProcessInfo>();
+        var entry = new PROCESSENTRY32W { dwSize = (uint)Unsafe.SizeOf<PROCESSENTRY32W>() };
+
+        for (var found = PInvoke.Process32FirstW(snapshot, ref entry); found; found = PInvoke.Process32NextW(snapshot, ref entry))
+        {
+            if (Describe(entry) is { } process)
+            {
+                processes.Add(process);
+            }
+        }
+
+        return processes;
+    }
+
+    private static ProcessInfo? Describe(in PROCESSENTRY32W entry)
+    {
+        var pid = (int)entry.th32ProcessID;
+        using var handle = ProcessHandles.OpenForQuery(pid);
+        if (handle.IsInvalid || ProcessHandles.GetStartTime(handle) is not { } startedAt)
+        {
+            return null;
+        }
+
+        var identity = new ProcessIdentity(pid, startedAt);
+        return new ProcessInfo(identity, (int)entry.th32ParentProcessID, entry.szExeFile.ToString(), GetPath(handle));
+    }
+
+    private static string? GetPath(SafeFileHandle handle)
+    {
+        Span<char> buffer = new char[MaxPathLength];
+        var length = (uint)buffer.Length;
+        return PInvoke.QueryFullProcessImageName(handle, PROCESS_NAME_FORMAT.PROCESS_NAME_WIN32, buffer, ref length)
+            ? buffer[..(int)length].ToString()
+            : null;
+    }
+}
