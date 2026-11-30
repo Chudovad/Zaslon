@@ -67,9 +67,10 @@ internal sealed class UnblockCommand(ServiceOptions options)
         }
     }
 
-    private static Task StopServiceAsync(CancellationToken cancellationToken) => Task.Run(() =>
+    /// <summary>The service is named after its pipe, so a debug build does not stop the installed one.</summary>
+    private Task StopServiceAsync(CancellationToken cancellationToken) => Task.Run(() =>
     {
-        using var service = new ServiceController(KordonPipe.ServiceName);
+        using var service = new ServiceController(options.PipeName);
         if (service.Status != ServiceControllerStatus.Stopped)
         {
             service.Stop();
