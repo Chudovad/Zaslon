@@ -1,0 +1,21 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Kordon.App.ViewModels"
+        xmlns:v="using:Kordon.App.Views"
+        x:Class="Kordon.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Width="900" Height="640" MinWidth="720" MinHeight="480"
+        WindowStartupLocation="CenterScreen" Icon="/Assets/attention.ico" Title="Kordon">
+  <Panel>
+    <Panel IsVisible="{Binding IsSetup}">
+      <v:SetupView DataContext="{Binding Setup}" />
+    </Panel>
+    <TabControl Classes="sections" IsVisible="{Binding !IsSetup}">
+      <TabItem Header="Статус"><v:StatusView DataContext="{Binding Status}" /></TabItem>
+      <TabItem Header="Программы"><v:ProgramsView DataContext="{Binding Programs}" /></TabItem>
+      <TabItem Header="Разрешённые IP и страны"><v:AllowedView DataContext="{Binding Allowed}" /></TabItem>
+      <TabItem Header="Настройки"><v:SettingsView DataContext="{Binding Settings}" /></TabItem>
+      <TabItem Header="Журнал"><v:JournalView DataContext="{Binding Journal}" /></TabItem>
+    </TabControl>
+  </Panel>
+</Window>

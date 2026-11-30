@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Kordon.App.ViewModels"
+             x:Class="Kordon.App.Views.OptionsView">
+  <ItemsControl x:Name="List" x:DataType="vm:SelectableViewModel">
+    <ItemsControl.ItemTemplate>
+      <DataTemplate x:DataType="vm:SelectableViewModel">
+        <CheckBox IsChecked="{Binding IsSelected}">
+          <StackPanel>
+            <TextBlock Text="{Binding Title}" />
+            <TextBlock Classes="hint" Text="{Binding Details}" IsVisible="{Binding HasDetails}" />
+          </StackPanel>
+        </CheckBox>
+      </DataTemplate>
+    </ItemsControl.ItemTemplate>
+  </ItemsControl>
+</UserControl>

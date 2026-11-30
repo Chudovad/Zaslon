@@ -51,10 +51,15 @@ public sealed class WindowsNetworkEnvironment(ProtectedUser user, TimeProvider t
     private static NetworkAdapter[] ReadAdapters() =>
     [
         .. NetworkInterface.GetAllNetworkInterfaces()
-            .Where(adapter => adapter.NetworkInterfaceType != NetworkInterfaceType.Loopback)
+            .Where(IsConnection)
             .Select(Describe)
             .OfType<NetworkAdapter>(),
     ];
+
+    /// <summary>Filter modules and virtual switches are listed as adapters too, but carry no IP traffic.</summary>
+    private static bool IsConnection(NetworkInterface adapter) =>
+        adapter.NetworkInterfaceType != NetworkInterfaceType.Loopback
+        && (adapter.Supports(NetworkInterfaceComponent.IPv4) || adapter.Supports(NetworkInterfaceComponent.IPv6));
 
     private static NetworkAdapter? Describe(NetworkInterface adapter) =>
         Guid.TryParse(adapter.Id, out var id) && AdapterLuid.Find(id) is { } luid
