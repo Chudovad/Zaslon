@@ -47,7 +47,7 @@ internal sealed class AppSession
     }
 
     private static WindowsAutostart? CreateAutostart() =>
-        OperatingSystem.IsWindows() ? new WindowsAutostart(AppProfile.Name) : null;
+        OperatingSystem.IsWindows() ? new WindowsAutostart() : null;
 
     private void ShowWindow() => _window.ShowInFront();
 

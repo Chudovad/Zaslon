@@ -1,0 +1,17 @@
+<Project Sdk="WixToolset.Sdk/7.0.1">
+  <!-- Упаковывает то, что собрал install\Publish.ps1. Сам ничего не собирает, поэтому не входит в Zaslon.slnx. -->
+  <PropertyGroup>
+    <!-- Лицензия OSMF принята владельцем проекта. Платить нужно, только если проект приносит доход. -->
+    <AcceptEula>wix7</AcceptEula>
+    <OutputName>Zaslon-$(Version)</OutputName>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <ArtifactsFolder>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\artifacts'))</ArtifactsFolder>
+    <RepositoryFolder>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))</RepositoryFolder>
+    <!--
+      ICE43 и ICE57 считают меню «Пуск» папкой пользователя. Пакет ставится для всех пользователей,
+      и ярлыки лежат в общем меню, так что эти проверки к нему не относятся.
+    -->
+    <SuppressIces>ICE43;ICE57</SuppressIces>
+    <DefineConstants>Version=$(Version);ArtifactsFolder=$(ArtifactsFolder);RepositoryFolder=$(RepositoryFolder)</DefineConstants>
+  </PropertyGroup>
+</Project>

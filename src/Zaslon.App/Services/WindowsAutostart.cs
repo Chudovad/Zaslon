@@ -1,34 +1,33 @@
 using System.Runtime.Versioning;
 using Microsoft.Win32;
+using Zaslon.Contracts;
 
 namespace Zaslon.App.Services;
 
 /// <summary>Starts the app in the tray when the user signs in.</summary>
 [SupportedOSPlatform("windows")]
-internal sealed class WindowsAutostart(string name) : IAutostart
+internal sealed class WindowsAutostart : IAutostart
 {
-    private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-
     private static string Command => $"\"{Environment.ProcessPath}\" {AppProfile.HiddenOption}";
 
     public bool IsEnabled
     {
         get
         {
-            using var key = Registry.CurrentUser.OpenSubKey(RunKey);
-            return key?.GetValue(name) as string == Command;
+            using var key = Registry.CurrentUser.OpenSubKey(ZaslonAutostart.RunKey);
+            return key?.GetValue(ZaslonAutostart.ValueName) as string == Command;
         }
 
         set
         {
-            using var key = Registry.CurrentUser.CreateSubKey(RunKey);
+            using var key = Registry.CurrentUser.CreateSubKey(ZaslonAutostart.RunKey);
             if (value)
             {
-                key.SetValue(name, Command);
+                key.SetValue(ZaslonAutostart.ValueName, Command);
             }
             else
             {
-                key.DeleteValue(name, throwOnMissingValue: false);
+                key.DeleteValue(ZaslonAutostart.ValueName, throwOnMissingValue: false);
             }
         }
     }

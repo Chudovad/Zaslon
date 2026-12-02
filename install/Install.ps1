@@ -66,20 +66,11 @@ function New-Shortcut([string]$Name, [string]$Target, [string]$Arguments) {
     $path
 }
 
-# Отмечает в ярлыке "Запускать от имени администратора".
-function Set-ElevatedShortcut([string]$Path) {
-    $flagsByte = 0x15
-    $runAsFlag = 0x20
-    $bytes = [IO.File]::ReadAllBytes($Path)
-    $bytes[$flagsByte] = $bytes[$flagsByte] -bor $runAsFlag
-    [IO.File]::WriteAllBytes($Path, $bytes)
-}
-
 function Add-Shortcuts {
     New-Item $MenuFolder -ItemType Directory -Force | Out-Null
     New-Shortcut 'Zaslon' $AppExe '' | Out-Null
-    $unblock = New-Shortcut 'Снять все блокировки Zaslon' $env:ComSpec "/k `"`"$ServiceExe`" --unblock`""
-    Set-ElevatedShortcut $unblock
+    # Права администратора команда запрашивает сама.
+    New-Shortcut 'Снять все блокировки Zaslon' $ServiceExe '--unblock --pause' | Out-Null
 }
 
 Assert-Administrator
