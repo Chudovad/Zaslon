@@ -1,4 +1,9 @@
 ﻿# Собирает службу и окно в папку artifacts. Ничего не устанавливает.
+param(
+    # Номер версии, например 1.0.42. По умолчанию - из Directory.Build.props.
+    [string]$Version
+)
+
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path $PSScriptRoot -Parent
@@ -11,7 +16,12 @@ foreach ($project in 'Service', 'App') {
     }
 
     $source = Join-Path $root "src\Zaslon.$project\Zaslon.$project.csproj"
-    & dotnet publish $source --configuration Release --runtime win-x64 --self-contained true --output $output --nologo
+    $arguments = @($source, '--configuration', 'Release', '--runtime', 'win-x64', '--self-contained', 'true', '--output', $output, '--nologo')
+    if ($Version) {
+        $arguments += "-p:Version=$Version"
+    }
+
+    & dotnet publish @arguments
     if ($LASTEXITCODE -ne 0) {
         throw "Не удалось собрать Zaslon.$project."
     }

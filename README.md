@@ -23,23 +23,35 @@ Kill switch для приложений под Windows. Если VPN оборв�
 
 ## Установка
 
-Нужны Windows 10 (2004) или новее, x64, и .NET SDK 10. В PowerShell от имени администратора:
+Нужны Windows 10 (2004) или новее, x64. Скачайте `Zaslon-<версия>.msi` из последнего
+[релиза](https://github.com/Chudovad/Zaslon/releases/latest) и запустите его. Установщик копирует программу в
+`C:\Program Files\Zaslon` и ставит службу, которая защищает программы пользователя, запустившего установку.
+Новая версия ставится поверх старой. Установщик не подписан, поэтому Windows может предупредить о неизвестном
+издателе: «Подробнее» → «Выполнить в любом случае». Проверить файл можно по сумме SHA-256 из релиза.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File install\Install.ps1
-```
-
-Скрипт собирает программу, копирует её в `C:\Program Files\Zaslon` и ставит службу. Повторный запуск обновляет версию.
 Затем откройте Zaslon из меню «Пуск», подтвердите адрес VPN, выберите адаптер и программы.
 Нужен адаптер, который создаёт VPN, а не Ethernet или Wi-Fi: у адаптера, через который сейчас идёт интернет, есть пометка.
 Если VPN работает как системный прокси и адаптера не создаёт, выберите прокси.
 До подтверждения защита не действует.
 
-Удаление (с `-RemoveData` — вместе с настройками):
+Удаление — через «Параметры» → «Приложения». Перед удалением все блокировки снимаются; если снять их не удалось,
+удаление отменяется. Настройки остаются в `C:\ProgramData\Zaslon`.
+
+### Установка из исходников
+
+Нужен .NET SDK 10. В PowerShell от имени администратора:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File install\Install.ps1
+```
+
+Скрипт собирает программу и ставит её так же, как установщик. Удаление (с `-RemoveData` — вместе с настройками):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File install\Uninstall.ps1
 ```
+
+Не смешивайте способы: перед установкой MSI удалите версию, поставленную скриптом, и наоборот.
 
 ## Пауза, выход и аварийное снятие
 
@@ -53,7 +65,7 @@ powershell -ExecutionPolicy Bypass -File install\Uninstall.ps1
   & "C:\Program Files\Zaslon\Service\Zaslon.Service.exe" --unblock
   ```
 
-  Команда останавливает службу. Включить её снова: `Start-Service Zaslon` от имени администратора, затем открыть Zaslon.
+  Без прав администратора команда сама их запросит. Она останавливает службу. Включить её снова: `Start-Service Zaslon` от имени администратора, затем открыть Zaslon.
 
 ## Известные ограничения
 
@@ -97,3 +109,21 @@ dotnet test --solution Zaslon.slnx
 | `Zaslon.App` | Окно и значок в трее (Avalonia), без прав администратора |
 
 Проверка на живых программах — [docs/CHECKLIST.md](docs/CHECKLIST.md).
+
+### Релизы
+
+Каждый пуш в master, который меняет программу, выпускает релиз с установщиком
+([.github/workflows/release.yml](.github/workflows/release.yml)). Версия — `1.0.<номер запуска>`, первые два числа
+задаёт `Version` в [Directory.Build.props](Directory.Build.props). Собрать установщик локально:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File install\Publish.ps1 -Version 1.0.1
+dotnet build installer\Zaslon.Installer.wixproj -c Release -p:Version=1.0.1
+```
+
+Установщик собирается [WiX Toolset](https://wixtoolset.org/). Его лицензия OSMF требует платы только от тех,
+кому проект приносит доход.
+
+## Лицензия
+
+[MIT](LICENSE). Сторонний код и его лицензии — в [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

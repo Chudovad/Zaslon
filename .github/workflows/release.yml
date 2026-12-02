@@ -1,0 +1,64 @@
+# Каждый пуш в master, который меняет программу, выпускает новую версию с установщиком MSI.
+name: Релиз
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'src/**'
+      - 'installer/**'
+      - 'install/Publish.ps1'
+      - 'Directory.Build.props'
+      - 'Directory.Packages.props'
+      - 'LICENSE'
+      - 'THIRD-PARTY-NOTICES.md'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Релизы выходят по очереди, ни один не отменяется.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      # Первые два числа берутся из Directory.Build.props, третье растёт с каждым запуском:
+      # MSI обновляет программу, только когда растут первые три числа.
+      - name: Номер версии
+        id: version
+        shell: pwsh
+        run: |
+          $base = [version](Select-Xml -Path Directory.Build.props -XPath '//Version').Node.InnerText
+          "number=$($base.Major).$($base.Minor).${{ github.run_number }}" >> $env:GITHUB_OUTPUT
+
+      - name: Тесты
+        run: dotnet test Zaslon.slnx --configuration Release
+
+      - name: Сборка программы
+        shell: pwsh
+        run: ./install/Publish.ps1 -Version ${{ steps.version.outputs.number }}
+
+      - name: Сборка установщика
+        run: dotnet build installer/Zaslon.Installer.wixproj --configuration Release -p:Version=${{ steps.version.outputs.number }}
+
+      - name: Релиз
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.number }}
+        run: |
+          $msi = "installer/bin/Release/Zaslon-$env:VERSION.msi"
+          $hash = (Get-FileHash $msi -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  Zaslon-$env:VERSION.msi" | Set-Content "$msi.sha256" -Encoding ascii
+          gh release create "v$env:VERSION" $msi "$msi.sha256" --title "Zaslon $env:VERSION" --target $env:GITHUB_SHA --generate-notes

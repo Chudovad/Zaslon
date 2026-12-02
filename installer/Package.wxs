@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Делает то же, что install\Install.ps1 и install\Uninstall.ps1. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Zaslon"
+           Manufacturer="Vadim Chudinovich"
+           Version="$(var.Version)"
+           UpgradeCode="7C2FB8B9-4575-40DB-B2E1-0A7BCD67969D"
+           Scope="perMachine"
+           Language="1049"
+           Codepage="1251">
+    <SummaryInformation Codepage="1251" Description="Kill switch для приложений" />
+
+    <!--
+      Обновление удаляет старую версию без снятия блокировок: программы остаются под правилами фаервола.
+      Удаление идёт внутри установки: если новая версия не встанет, старая вернётся вместе с командой снятия блокировок.
+    -->
+    <MajorUpgrade DowngradeErrorMessage="Уже установлена более новая версия Zaslon." Schedule="afterInstallInitialize" />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="Zaslon.ico" SourceFile="$(var.RepositoryFolder)\src\Zaslon.App\Assets\safe.ico" />
+    <Property Id="ARPPRODUCTICON" Value="Zaslon.ico" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/Chudovad/Zaslon" />
+    <!-- Окно закрывает сама установка, спрашивать об этом пользователя не нужно. -->
+    <Property Id="MSIRESTARTMANAGERCONTROL" Value="Disable" />
+
+    <!-- Чьи программы защищать. По умолчанию - пользователь, который запустил установку. -->
+    <SetProperty Id="PROTECTEDUSER" Value="[UserSID]" Before="CostInitialize" Sequence="execute" Condition="NOT PROTECTEDUSER" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Zaslon">
+        <Directory Id="ServiceFolder" Name="Service" />
+        <Directory Id="AppFolder" Name="App" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="CommonAppDataFolder">
+      <Directory Id="DataFolder" Name="Zaslon" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="MenuFolder" Name="Zaslon" />
+    </StandardDirectory>
+
+    <Files Directory="ServiceFolder" Include="$(var.ArtifactsFolder)\Service\**">
+      <Exclude Files="$(var.ArtifactsFolder)\Service\Zaslon.Service.exe" />
+    </Files>
+    <Files Directory="AppFolder" Include="$(var.ArtifactsFolder)\App\**">
+      <Exclude Files="$(var.ArtifactsFolder)\App\Zaslon.App.exe" />
+    </Files>
+
+    <Component Id="License" Directory="INSTALLFOLDER">
+      <File Id="License" Source="$(var.RepositoryFolder)\LICENSE" />
+    </Component>
+    <Component Id="ThirdPartyNotices" Directory="INSTALLFOLDER">
+      <File Id="ThirdPartyNotices" Source="$(var.RepositoryFolder)\THIRD-PARTY-NOTICES.md" />
+    </Component>
+
+    <Component Id="Service" Directory="ServiceFolder">
+      <File Id="ServiceExe" Source="$(var.ArtifactsFolder)\Service\Zaslon.Service.exe" KeyPath="yes">
+        <!-- Права администратора команда запрашивает сама. -->
+        <Shortcut Id="UnblockShortcut"
+                  Directory="MenuFolder"
+                  Name="Снять все блокировки Zaslon"
+                  Arguments="--unblock --pause"
+                  WorkingDirectory="ServiceFolder" />
+      </File>
+      <ServiceInstall Name="Zaslon"
+                      DisplayName="Zaslon"
+                      Description="Замораживает выбранные программы, когда сеть не разрешена."
+                      Type="ownProcess"
+                      Start="auto"
+                      ErrorControl="normal"
+                      Arguments="--user [PROTECTEDUSER]"
+                      Vital="yes">
+        <ServiceDependency Id="BFE" />
+      </ServiceInstall>
+      <!-- Обычная остановка не размораживает программы и не снимает правила. -->
+      <ServiceControl Id="Service" Name="Zaslon" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+    </Component>
+
+    <!-- Менять настройки и журнал заморозки могут только служба и администраторы. При удалении они остаются. -->
+    <Component Id="Data" Directory="DataFolder" Guid="5A1E2C7F-0B8D-4E43-9F0B-3C6E9D2A7B14">
+      <CreateFolder>
+        <PermissionEx Sddl="O:BAG:SYD:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)" />
+      </CreateFolder>
+    </Component>
+
+    <Component Id="App" Directory="AppFolder">
+      <File Id="AppExe" Source="$(var.ArtifactsFolder)\App\Zaslon.App.exe" KeyPath="yes">
+        <Shortcut Id="AppShortcut" Directory="MenuFolder" Name="Zaslon" WorkingDirectory="AppFolder" />
+      </File>
+      <RemoveFolder Id="RemoveMenuFolder" Directory="MenuFolder" On="uninstall" />
+    </Component>
+
+    <!--
+      Окно закрывается до удаления и замены его файлов, иначе понадобилась бы перезагрузка.
+      Если окно не запущено, taskkill завершается с ошибкой, это нормально.
+    -->
+    <CustomAction Id="CloseApp"
+                  Directory="System64Folder"
+                  ExeCommand='"[System64Folder]taskkill.exe" /F /IM Zaslon.App.exe'
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="ignore" />
+
+    <!--
+      Только при удалении, не при обновлении. Если блокировки не сняты, удаление откатывается:
+      иначе снять их было бы нечем.
+    -->
+    <CustomAction Id="LiftBlocks" FileRef="ServiceExe" ExeCommand="--uninstall" Execute="deferred" Impersonate="no" Return="check" />
+
+    <!--
+      Перезапуск службы после сбоя, в том числе после завершения с ошибкой. Встроенные средства MSI для этого
+      по документации Windows Installer работают ненадёжно, поэтому как в install\Install.ps1.
+    -->
+    <CustomAction Id="SetRecoveryActions"
+                  Directory="System64Folder"
+                  ExeCommand='"[System64Folder]sc.exe" failure Zaslon reset= 86400 actions= restart/1000/restart/1000/restart/5000'
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="check" />
+    <CustomAction Id="SetRecoveryOnError"
+                  Directory="System64Folder"
+                  ExeCommand='"[System64Folder]sc.exe" failureflag Zaslon 1'
+                  Execute="deferred"
+                  Impersonate="no"
+                  Return="check" />
+
+    <InstallExecuteSequence>
+      <!-- При обновлении окно закрывает удаление старой версии: в ней этот же шаг. -->
+      <Custom Action="CloseApp" After="InstallInitialize" />
+      <Custom Action="LiftBlocks" Before="StopServices" Condition='REMOVE~="ALL" AND NOT UPGRADINGPRODUCTCODE' />
+      <Custom Action="SetRecoveryActions" After="InstallServices" Condition="NOT REMOVE" />
+      <Custom Action="SetRecoveryOnError" After="SetRecoveryActions" Condition="NOT REMOVE" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>
