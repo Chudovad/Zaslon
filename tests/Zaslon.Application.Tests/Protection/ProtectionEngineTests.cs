@@ -22,7 +22,7 @@ public sealed class ProtectionEngineTests
     private readonly FakeFirewall _firewall = new();
     private readonly FakeEventJournal _journal = new();
     private readonly FakeStore _store = new();
-    private readonly FakeSuspender _suspender = new();
+    private readonly FakeSuspender _suspender = new(suspensionsAddUp: true);
     private readonly FakeJournal _freezeJournal = new();
     private readonly FakeProcesses _processes;
     private readonly ProcessInfo _app;

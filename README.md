@@ -1,6 +1,6 @@
 # Zaslon
 
-Kill switch для приложений под Windows. Если VPN оборвался или внешний адрес стал не тем, выбранные
+Kill switch для приложений под Windows и macOS. Если VPN оборвался или внешний адрес стал не тем, выбранные
 программы замораживаются; когда сеть снова разрешена, они продолжают работу с того же места.
 Ничего не закрывается. Zaslon не зависит от конкретного VPN-клиента и не меняет его настройки.
 
@@ -14,6 +14,7 @@ Kill switch для приложений под Windows. Если VPN оборв�
   Нет интернета, нет адаптера VPN или сервисы расходятся — программы заморожены.
 - **Фаервол.** Правила Windows (WFP) выпускают защищаемые программы в сеть только через выбранные адаптеры VPN,
   а также к этому компьютеру и в локальную сеть. Правила действуют, даже если служба не работает.
+  На macOS фаервола нет, защита держится только на заморозке (см. [macOS](#macos)).
 
 | Значок | Состояние |
 |---|---|
@@ -52,6 +53,43 @@ powershell -ExecutionPolicy Bypass -File install\Uninstall.ps1
 ```
 
 Не смешивайте способы: перед установкой MSI удалите версию, поставленную скриптом, и наоборот.
+
+## macOS
+
+Нужна macOS 12 или новее, Apple Silicon (`arm64`) или Intel (`x64`). Скачайте `Zaslon-<версия>-<архитектура>.pkg`
+из релиза. Пакет не подписан Developer ID, поэтому macOS его не откроет: «Системные настройки» →
+«Конфиденциальность и безопасность» → «Всё равно открыть». Проверить файл можно по сумме SHA-256 из релиза.
+
+Установщик кладёт `Zaslon.app` в «Программы», службу в `/Library/Application Support/Zaslon/Service` и ставит демон
+launchd `io.github.chudovad.zaslon`, который защищает программы вошедшего пользователя. Значок Zaslon живёт в строке
+меню, в Dock его нет. Настройки и журнал лежат в `/Library/Application Support/Zaslon` и доступны только root.
+
+- **Снять всё при любой неполадке**: двойной щелчок по `Zaslon.app/Contents/Resources/unblock.command`
+  («Показать содержимое пакета») или
+
+  ```sh
+  sudo "/Library/Application Support/Zaslon/Service/Zaslon.Service" --unblock
+  ```
+
+  Команда останавливает демон до перезагрузки. Включить его раньше:
+  `sudo launchctl bootstrap system /Library/LaunchDaemons/io.github.chudovad.zaslon.plist`.
+- **Удаление** (с `--remove-data` — вместе с настройками и журналом):
+
+  ```sh
+  sudo "/Library/Application Support/Zaslon/Service/uninstall.sh"
+  ```
+
+**Чем macOS отличается от Windows.** Фильтровать трафик отдельных программ на macOS может только сетевое расширение,
+подписанное Developer ID, поэтому фаервола в Zaslon для macOS нет.
+
+- **Окно утечки.** Между обрывом VPN и заморозкой проходит до четверти секунды, при смене сети без смены адреса —
+  до следующей проверки. В это время программа может выйти в сеть напрямую.
+- **Сон.** macOS не предупреждает службу о засыпании. Программы остаются как есть и проверяются сразу после пробуждения.
+- **Помощники XPC.** Процессы, которые запускает launchd по просьбе программы, не считаются её детьми.
+  Помощники внутри `.app` защищаются правилом по пути к папке программы, остальные — нет.
+- **Замороженный процесс** в «Мониторе системы» показан остановленным. `kill -CONT` или отладчик могут его разбудить,
+  служба заморозит его снова на следующем шаге.
+- **Cowork** (`cowork-svc`) на macOS не защищается совсем: на Windows его держит только фаервол.
 
 ## Пауза, выход и аварийное снятие
 
@@ -98,21 +136,34 @@ dotnet test --solution Zaslon.slnx
 Отладочная сборка службы видит и трогает только `Zaslon.TestApp`, использует свои правила фаервола, канал связи и данные
 (`%LOCALAPPDATA%\Zaslon.Dev`). Release-сборка настоящая. Правила кода и безопасности — в [CLAUDE.md](CLAUDE.md).
 
+На macOS отладочная служба запускается от пользователя, без `sudo`, и хранит данные в
+`~/Library/Application Support/Zaslon.Dev`:
+
+```sh
+dotnet run --project src/Zaslon.Service -f net10.0
+dotnet run --project src/Zaslon.App
+dotnet run --project tools/Zaslon.TestApp -- --depth 2
+dotnet run --project src/Zaslon.Service -f net10.0 -- --unblock
+```
+
+Тесты `Zaslon.Infrastructure.MacOS.Tests`, которые обращаются к системе, на других ОС пропускаются.
+
 | Проект | Что внутри |
 |---|---|
 | `Zaslon.Domain` | Модели и правила без внешних зависимостей |
 | `Zaslon.Application` | Движок защиты: проверки, заморозка, синхронизация фаервола |
 | `Zaslon.Infrastructure` | HTTP-сервисы и хранение |
 | `Zaslon.Infrastructure.Windows` | Процессы, WFP, сеть, сон, каналы связи |
+| `Zaslon.Infrastructure.MacOS` | Процессы (SIGSTOP/SIGCONT), сеть, пробуждение, сокет, launchd |
 | `Zaslon.Contracts` | Сообщения между службой и окном |
-| `Zaslon.Service` | Служба Windows, принимает все решения |
+| `Zaslon.Service` | Служба Windows и демон macOS, принимает все решения |
 | `Zaslon.App` | Окно и значок в трее (Avalonia), без прав администратора |
 
 Проверка на живых программах — [docs/CHECKLIST.md](docs/CHECKLIST.md).
 
 ### Релизы
 
-Каждый пуш в master, который меняет программу, выпускает релиз с установщиком
+Каждый пуш в master, который меняет программу, выпускает релиз с установщиками MSI и pkg
 ([.github/workflows/release.yml](.github/workflows/release.yml)). Версия — `1.0.<номер запуска>`, первые два числа
 задаёт `Version` в [Directory.Build.props](Directory.Build.props). Собрать установщик локально:
 
@@ -121,7 +172,14 @@ powershell -ExecutionPolicy Bypass -File install\Publish.ps1 -Version 1.0.1
 dotnet build installer\Zaslon.Installer.wixproj -c Release -p:Version=1.0.1
 ```
 
-Установщик собирается [WiX Toolset](https://wixtoolset.org/). Его лицензия OSMF требует платы только от тех,
+Установщик для macOS собирается на Mac:
+
+```sh
+install/macos/Publish.sh arm64 1.0.1
+install/macos/Build-Pkg.sh arm64 1.0.1
+```
+
+Установщик для Windows собирается [WiX Toolset](https://wixtoolset.org/). Его лицензия OSMF требует платы только от тех,
 кому проект приносит доход.
 
 ## Лицензия
