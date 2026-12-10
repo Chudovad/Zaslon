@@ -6,7 +6,7 @@ using Zaslon.Infrastructure.Windows.Platform;
 namespace Zaslon.Infrastructure.Windows.Ipc;
 
 /// <summary>Creates pipes open only to the protected user, administrators and the system.</summary>
-public sealed class SecurePipeFactory(string name, ProtectedUser user)
+internal sealed class SecurePipeFactory(string name, ProtectedUser user)
 {
     private bool _isFirst = true;
 

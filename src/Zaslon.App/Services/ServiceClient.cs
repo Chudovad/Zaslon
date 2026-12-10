@@ -8,7 +8,7 @@ using Zaslon.Domain.Settings;
 namespace Zaslon.App.Services;
 
 /// <summary>Keeps the connection with the service. Must be used on one thread.</summary>
-internal sealed class ServiceClient(string pipeName) : IServiceClient
+internal sealed class ServiceClient(ServiceAddress address) : IServiceClient
 {
     private const string Unavailable = "Служба Zaslon не отвечает.";
 
@@ -77,7 +77,7 @@ internal sealed class ServiceClient(string pipeName) : IServiceClient
     {
         try
         {
-            await using var stream = await ZaslonPipe.ConnectAsync(pipeName, ConnectTimeout, cancellationToken);
+            await using var stream = await address.ConnectAsync(ConnectTimeout, cancellationToken);
             _stream = stream;
             while (await stream.ReadAsync<ServerMessage>(cancellationToken) is { } message)
             {

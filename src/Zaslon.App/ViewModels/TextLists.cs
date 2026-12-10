@@ -20,5 +20,5 @@ internal static class TextLists
 
     public static TextListViewModel CreateExecutables() => new(
         text => text.Length > 0 && text.IndexOfAny(PathSeparators) < 0 ? text : null,
-        "Нужно имя файла без папки, например app.exe");
+        $"Нужно имя файла без папки, например {PlatformTexts.ExecutableExample}");
 }

@@ -2,9 +2,6 @@ using Microsoft.Extensions.Hosting;
 using Zaslon.Application.Abstractions;
 using Zaslon.Application.Protection;
 using Zaslon.Domain.Journal;
-using Zaslon.Infrastructure.Windows.Network;
-using Zaslon.Infrastructure.Windows.Platform;
-using Zaslon.Infrastructure.Windows.Programs;
 
 namespace Zaslon.Service;
 
@@ -14,9 +11,7 @@ namespace Zaslon.Service;
 /// </summary>
 internal sealed class ProtectionWorker(
     ProtectionLoop loop,
-    NetworkEvents networkEvents,
-    PowerEvents powerEvents,
-    InstallFolderWatcher folderWatcher,
+    ISystemEvents systemEvents,
     IEventJournal journal) : BackgroundService
 {
     /// <summary>Windows waits about this long before going to sleep anyway.</summary>
@@ -24,17 +19,17 @@ internal sealed class ProtectionWorker(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        networkEvents.Changed += loop.Wake;
-        powerEvents.Suspending += OnSuspending;
-        powerEvents.Resumed += OnResumed;
-        folderWatcher.Changed += OnInstallFolderChanged;
+        systemEvents.NetworkChanged += loop.Wake;
+        systemEvents.Suspending += OnSuspending;
+        systemEvents.Resumed += OnResumed;
+        systemEvents.InstalledProgramsChanged += OnInstallFolderChanged;
         try
         {
             await loop.RunAsync(stoppingToken);
         }
         catch (Exception exception) when (!stoppingToken.IsCancellationRequested)
         {
-            // Ending the process without a regular stop makes Windows restart the service.
+            // Ending the process without a regular stop makes Windows or launchd restart the service.
             journal.Write(JournalLevel.Error, $"Служба остановлена из-за ошибки: {exception.Message}");
             Environment.Exit(1);
         }

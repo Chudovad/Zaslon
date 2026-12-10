@@ -1,15 +1,43 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:n="using:Zaslon.App.Notifications"
+        xmlns:c="using:Zaslon.App.Controls"
         x:Class="Zaslon.App.Notifications.NotificationWindow"
         x:DataType="n:Notification"
-        Width="360" SizeToContent="Height" CanResize="False" Topmost="True"
+        Width="392" SizeToContent="Height" CanResize="False" Topmost="True"
         ShowInTaskbar="False" ShowActivated="False" WindowDecorations="None"
+        Background="Transparent" TransparencyLevelHint="Transparent"
         Title="Zaslon">
-  <Border Padding="16" BorderThickness="1" BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
-    <StackPanel Spacing="4">
-      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
-      <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
-    </StackPanel>
+  <Window.Styles>
+    <Style Selector="Border#Card">
+      <Style.Animations>
+        <Animation Duration="0:0:0.22" Easing="CubicEaseOut" FillMode="Forward">
+          <KeyFrame Cue="0%">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="TranslateTransform.X" Value="16" />
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="TranslateTransform.X" Value="0" />
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+  </Window.Styles>
+
+  <!-- Отступ вокруг карточки — место для тени. -->
+  <Border x:Name="Card" Classes="card" Margin="16" Padding="14,14,10,14" Cursor="Hand"
+          BoxShadow="0 4 14 0 #38000000">
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+      <c:StatusBadge Indicator="{Binding Indicator}" Width="36" Height="36" VerticalAlignment="Top" />
+      <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+        <TextBlock Classes="secondary" Text="{Binding Text}" FontSize="13" />
+      </StackPanel>
+      <Button x:Name="CloseButton" Grid.Column="2" Classes="icon" VerticalAlignment="Top" Cursor="Arrow"
+              ToolTip.Tip="Закрыть" AutomationProperties.Name="Закрыть">
+        <c:LineIcon Data="{StaticResource CloseIcon}" Width="14" Height="14" />
+      </Button>
+    </Grid>
   </Border>
 </Window>

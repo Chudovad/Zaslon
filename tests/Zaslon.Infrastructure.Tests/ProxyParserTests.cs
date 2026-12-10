@@ -1,5 +1,5 @@
 using Zaslon.Domain.Network;
-using Zaslon.Infrastructure.Windows.Network;
+using Zaslon.Infrastructure.Network;
 
 namespace Zaslon.Infrastructure.Tests;
 

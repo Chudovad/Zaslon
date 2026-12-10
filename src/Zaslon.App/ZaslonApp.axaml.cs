@@ -6,7 +6,7 @@ using Zaslon.App.Services;
 
 namespace Zaslon.App;
 
-internal sealed class ZaslonApp(SingleInstance instance) : Avalonia.Application
+internal sealed class ZaslonApp(ISingleInstance instance) : Avalonia.Application
 {
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
@@ -15,7 +15,7 @@ internal sealed class ZaslonApp(SingleInstance instance) : Avalonia.Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
-            var session = new AppSession(desktop, new ServiceClient(AppProfile.PipeName), instance);
+            var session = new AppSession(desktop, new ServiceClient(AppProfile.Service), instance);
             session.Start(showWindow: !(desktop.Args ?? []).Contains(AppProfile.HiddenOption));
         }
 

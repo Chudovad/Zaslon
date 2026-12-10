@@ -3,8 +3,11 @@ using Zaslon.Domain.Processes;
 
 namespace Zaslon.Application.Tests.Freezing;
 
-/// <summary>Counts suspensions the way Windows does.</summary>
-internal sealed class FakeSuspender : IProcessSuspender
+/// <param name="suspensionsAddUp">
+/// Windows counts suspensions, and a process runs again only when all are undone.
+/// Signals of macOS do not add up: one SIGCONT undoes any number of SIGSTOP.
+/// </param>
+internal sealed class FakeSuspender(bool suspensionsAddUp) : IProcessSuspender
 {
     private readonly Dictionary<ProcessIdentity, int> _suspendCounts = [];
 
@@ -46,7 +49,7 @@ internal sealed class FakeSuspender : IProcessSuspender
             return false;
         }
 
-        _suspendCounts[identity] = Math.Max(0, count + change);
+        _suspendCounts[identity] = suspensionsAddUp ? Math.Max(0, count + change) : Math.Max(0, change);
         return true;
     }
 }

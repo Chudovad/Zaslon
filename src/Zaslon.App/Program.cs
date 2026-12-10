@@ -9,10 +9,10 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
-        using var instance = SingleInstance.TryAcquire(AppProfile.PipeName);
+        using var instance = SingleInstance.TryAcquire(AppProfile.Service.Name);
         if (instance is null)
         {
-            SingleInstance.ShowRunning(AppProfile.PipeName);
+            SingleInstance.ShowRunning(AppProfile.Service.Name);
             return;
         }
 

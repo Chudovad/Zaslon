@@ -1,0 +1,72 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="using:Zaslon.App.Controls">
+  <Style Selector="Button">
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="Padding" Value="14,6" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <!-- Кнопка из одного значка: без рамки, фон только под курсором. -->
+  <Style Selector="Button.icon">
+    <Setter Property="Width" Value="28" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.icon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+  </Style>
+
+  <Style Selector="c|LineIcon">
+    <Setter Property="Width" Value="18" />
+    <Setter Property="Height" Value="18" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Viewbox>
+          <Path Width="24" Height="24" Data="{TemplateBinding Data}" Stroke="{TemplateBinding Foreground}"
+                StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" />
+        </Viewbox>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+
+  <Style Selector="c|StatusBadge">
+    <Setter Property="Width" Value="44" />
+    <Setter Property="Height" Value="44" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" CornerRadius="10">
+          <c:LineIcon Name="Icon" Width="22" Height="22" Foreground="{TemplateBinding Foreground}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="c|StatusBadge:safe">
+    <Setter Property="Background" Value="{DynamicResource SafeTintBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource SafeBrush}" />
+  </Style>
+  <Style Selector="c|StatusBadge:safe /template/ c|LineIcon#Icon">
+    <Setter Property="Data" Value="{StaticResource CheckIcon}" />
+  </Style>
+  <Style Selector="c|StatusBadge:attention">
+    <Setter Property="Background" Value="{DynamicResource AttentionTintBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AttentionBrush}" />
+  </Style>
+  <Style Selector="c|StatusBadge:attention /template/ c|LineIcon#Icon">
+    <Setter Property="Data" Value="{StaticResource AttentionIcon}" />
+  </Style>
+  <Style Selector="c|StatusBadge:frozen">
+    <Setter Property="Background" Value="{DynamicResource FrozenTintBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource FrozenBrush}" />
+  </Style>
+  <Style Selector="c|StatusBadge:frozen /template/ c|LineIcon#Icon">
+    <Setter Property="Data" Value="{StaticResource PauseIcon}" />
+  </Style>
+</Styles>

@@ -2,65 +2,78 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Zaslon.App.ViewModels"
              xmlns:v="using:Zaslon.App.Views"
+             xmlns:c="using:Zaslon.App.Controls"
              x:Class="Zaslon.App.Views.ProgramsView"
              x:DataType="vm:ProgramsViewModel">
   <DockPanel>
     <v:SaveBar DockPanel.Dock="Bottom" />
     <ScrollViewer>
       <StackPanel Classes="page">
-        <StackPanel Classes="group">
-          <TextBlock Classes="header" Text="Готовые наборы" />
-          <v:OptionsView Items="{Binding Presets.Items}" />
-        </StackPanel>
+        <TextBlock Classes="title" Text="Программы" />
 
-        <StackPanel Classes="group">
-          <TextBlock Classes="header" Text="Свои программы" />
-          <TextBlock Classes="hint" Text="Программа замораживается вместе со всеми процессами, которые она запустила." />
-          <ItemsControl ItemsSource="{Binding Custom.Items}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:CustomProgramItem">
-                <Grid ColumnDefinitions="*,Auto" Margin="0,4" Width="520" HorizontalAlignment="Left">
-                  <StackPanel>
-                    <TextBlock Text="{Binding Program.Name}" />
-                    <TextBlock Classes="hint" Text="{Binding Rules}" />
-                  </StackPanel>
-                  <Button Grid.Column="1" Content="Удалить" Command="{Binding RemoveCommand}" CommandParameter="{Binding}" />
-                </Grid>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="8"
-                Width="520" HorizontalAlignment="Left">
-            <TextBlock Text="Название" VerticalAlignment="Center" />
-            <TextBox Grid.Column="1" Text="{Binding Custom.NewName}" />
-            <TextBlock Grid.Row="1" Text="Искать по" VerticalAlignment="Center" />
-            <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch"
-                      ItemsSource="{Binding Custom.Kinds}" SelectedItem="{Binding Custom.NewKind}">
-              <ComboBox.ItemTemplate>
-                <DataTemplate x:DataType="vm:MatchKindOption">
-                  <TextBlock Text="{Binding Name}" />
+        <Border Classes="card">
+          <StackPanel Classes="group">
+            <TextBlock Classes="header" Text="Готовые наборы" />
+            <v:OptionsView Items="{Binding Presets.Items}" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+          <StackPanel Classes="group">
+            <TextBlock Classes="header" Text="Свои программы" />
+            <TextBlock Classes="hint" Text="Программа замораживается вместе со всеми процессами, которые она запустила." />
+            <ItemsControl ItemsSource="{Binding Custom.Items}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:CustomProgramItem">
+                  <Border Classes="item">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Program.Name}" />
+                        <TextBlock Classes="hint" Text="{Binding Rules}" />
+                      </StackPanel>
+                      <Button Grid.Column="1" Classes="icon" VerticalAlignment="Center" ToolTip.Tip="Удалить"
+                              AutomationProperties.Name="Удалить" Command="{Binding RemoveCommand}" CommandParameter="{Binding}">
+                        <c:LineIcon Data="{StaticResource CloseIcon}" Width="14" Height="14" />
+                      </Button>
+                    </Grid>
+                  </Border>
                 </DataTemplate>
-              </ComboBox.ItemTemplate>
-            </ComboBox>
-            <TextBlock Grid.Row="2" Text="Текст" VerticalAlignment="Center" />
-            <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
-              <TextBox Text="{Binding Custom.NewPattern}" />
-              <Button Grid.Column="1" Content="Выбрать файл…" Click="ChooseFile" />
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="8">
+              <TextBlock Text="Название" VerticalAlignment="Center" />
+              <TextBox Grid.Column="1" Text="{Binding Custom.NewName}" />
+              <TextBlock Grid.Row="1" Text="Искать по" VerticalAlignment="Center" />
+              <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch"
+                        ItemsSource="{Binding Custom.Kinds}" SelectedItem="{Binding Custom.NewKind}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:MatchKindOption">
+                    <TextBlock Text="{Binding Name}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+              <TextBlock Grid.Row="2" Text="Текст" VerticalAlignment="Center" />
+              <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBox Text="{Binding Custom.NewPattern}" />
+                <Button Grid.Column="1" Content="Выбрать файл…" Click="ChooseFile" />
+              </Grid>
+              <StackPanel Grid.Row="3" Grid.Column="1" Spacing="8">
+                <TextBlock Classes="hint" Text="{Binding Custom.NewKind.Hint}" />
+                <TextBlock Classes="error" Text="{Binding Custom.Error}" IsVisible="{Binding Custom.Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <Button Content="Добавить" Command="{Binding Custom.AddCommand}" />
+                <TextBlock Classes="hint" Text="Чтобы дать программе несколько правил, добавьте их с одним названием." />
+              </StackPanel>
             </Grid>
-            <StackPanel Grid.Row="3" Grid.Column="1" Spacing="8">
-              <TextBlock Classes="hint" Text="{Binding Custom.NewKind.Hint}" />
-              <TextBlock Classes="error" Text="{Binding Custom.Error}" IsVisible="{Binding Custom.Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
-              <Button Content="Добавить" Command="{Binding Custom.AddCommand}" />
-              <TextBlock Classes="hint" Text="Чтобы дать программе несколько правил, добавьте их с одним названием." />
-            </StackPanel>
-          </Grid>
-        </StackPanel>
+          </StackPanel>
+        </Border>
 
-        <StackPanel Classes="group">
-          <TextBlock Classes="header" Text="Никогда не замораживать" />
-          <TextBlock Classes="hint" Text="Имена файлов, например VPN-клиента. Действует и на процессы, которые они запустили. Фаервол их тоже не ограничивает." />
-          <v:TextListView DataContext="{Binding NeverFreeze}" />
-        </StackPanel>
+        <Border Classes="card">
+          <StackPanel Classes="group">
+            <TextBlock Classes="header" Text="Никогда не замораживать" />
+            <TextBlock Classes="hint" Text="Имена файлов, например VPN-клиента. Действует и на процессы, которые они запустили. Фаервол их тоже не ограничивает." />
+            <v:TextListView DataContext="{Binding NeverFreeze}" />
+          </StackPanel>
+        </Border>
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

@@ -2,7 +2,10 @@ using Avalonia.Threading;
 
 namespace Zaslon.App.Notifications;
 
-/// <summary>Shows one notification at a time; a newer one replaces it.</summary>
+/// <summary>
+/// Shows one notification at a time; a newer one replaces it.
+/// It goes away by itself, but not while the pointer is over it.
+/// </summary>
 internal sealed class NotificationPresenter
 {
     private static readonly TimeSpan Duration = TimeSpan.FromSeconds(8);
@@ -22,6 +25,9 @@ internal sealed class NotificationPresenter
         Close();
         _window = new NotificationWindow { DataContext = notification };
         _window.Pressed += OnPressed;
+        _window.Dismissed += Close;
+        _window.PointerEntered += (_, _) => _timer.Stop();
+        _window.PointerExited += (_, _) => _timer.Start();
         _window.Show();
         _timer.Start();
     }

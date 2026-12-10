@@ -5,44 +5,49 @@
              x:Class="Zaslon.App.Views.SetupView"
              x:DataType="vm:SetupViewModel">
   <DockPanel>
-    <Border DockPanel.Dock="Bottom" Padding="24,12" BorderThickness="0,1,0,0"
-            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
-      <StackPanel Spacing="8">
+    <Border DockPanel.Dock="Bottom" Classes="bar">
+      <StackPanel Spacing="8" MaxWidth="720">
         <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        <StackPanel Orientation="Horizontal" Spacing="16">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
           <Button Content="Включить защиту" Classes="accent" Command="{Binding ConfirmCommand}" />
-          <TextBlock Classes="hint" VerticalAlignment="Center" Text="Отметьте адрес или страну, адаптер VPN и хотя бы одну программу." />
-        </StackPanel>
+          <TextBlock Grid.Column="1" Classes="hint" VerticalAlignment="Center" Text="Отметьте адрес или страну, адаптер VPN и хотя бы одну программу." />
+        </Grid>
       </StackPanel>
     </Border>
     <ScrollViewer>
       <StackPanel Classes="page">
-        <StackPanel Classes="group">
+        <StackPanel Spacing="4">
           <TextBlock Classes="title" Text="Настройка защиты" />
-          <TextBlock Text="Zaslon замораживает выбранные программы, когда компьютер выходит в сеть не через VPN. Пока настройка не завершена, программы работают без защиты." />
+          <TextBlock Classes="secondary" Text="Zaslon замораживает выбранные программы, когда компьютер выходит в сеть не через VPN. Пока настройка не завершена, программы работают без защиты." />
         </StackPanel>
 
-        <StackPanel Classes="group">
-          <TextBlock Classes="header" Text="Это адрес вашего VPN?" />
-          <TextBlock Text="Включите VPN и отметьте то, с чем программам можно работать. Если адрес не от VPN, ничего не отмечайте: подключите VPN и проверьте снова." />
-          <TextBlock Classes="hint" Text="Адрес ещё не определён." IsVisible="{Binding IsAddressUnknown}" />
-          <CheckBox IsChecked="{Binding IsV4Allowed}" Content="{Binding V4, StringFormat='Разрешить адрес {0}'}"
-                    IsVisible="{Binding V4, Converter={x:Static ObjectConverters.IsNotNull}}" />
-          <CheckBox IsChecked="{Binding IsV6Allowed}" Content="{Binding V6, StringFormat='Разрешить адрес {0}'}"
-                    IsVisible="{Binding V6, Converter={x:Static ObjectConverters.IsNotNull}}" />
-          <CheckBox IsChecked="{Binding IsCountryAllowed}" Content="{Binding CountryName, StringFormat='Разрешить любые адреса страны: {0}'}"
-                    IsVisible="{Binding Country, Converter={x:Static ObjectConverters.IsNotNull}}" />
-          <Button Content="Проверить снова" Command="{Binding CheckCommand}" />
-        </StackPanel>
+        <Border Classes="card">
+          <StackPanel Classes="group">
+            <TextBlock Classes="header" Text="Это адрес вашего VPN?" />
+            <TextBlock Classes="hint" Text="Включите VPN и отметьте то, с чем программам можно работать. Если адрес не от VPN, ничего не отмечайте: подключите VPN и проверьте снова." />
+            <TextBlock Classes="hint" Text="Адрес ещё не определён." IsVisible="{Binding IsAddressUnknown}" />
+            <CheckBox IsChecked="{Binding IsV4Allowed}" Content="{Binding V4, StringFormat='Разрешить адрес {0}'}"
+                      IsVisible="{Binding V4, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <CheckBox IsChecked="{Binding IsV6Allowed}" Content="{Binding V6, StringFormat='Разрешить адрес {0}'}"
+                      IsVisible="{Binding V6, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <CheckBox IsChecked="{Binding IsCountryAllowed}" Content="{Binding CountryName, StringFormat='Разрешить любые адреса страны: {0}'}"
+                      IsVisible="{Binding Country, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <Button Content="Проверить снова" Command="{Binding CheckCommand}" />
+          </StackPanel>
+        </Border>
 
-        <v:VpnExitView DataContext="{Binding VpnExit}" />
+        <Border Classes="card">
+          <v:VpnExitView DataContext="{Binding VpnExit}" />
+        </Border>
 
-        <StackPanel Classes="group">
-          <TextBlock Classes="header" Text="Программы" />
-          <v:OptionsView Items="{Binding Presets.Items}" />
-          <TextBlock Text="Свои программы, по имени файла" />
-          <v:TextListView DataContext="{Binding Executables}" />
-        </StackPanel>
+        <Border Classes="card">
+          <StackPanel Classes="group">
+            <TextBlock Classes="header" Text="Программы" />
+            <v:OptionsView Items="{Binding Presets.Items}" />
+            <TextBlock Text="Свои программы, по имени файла" />
+            <v:TextListView DataContext="{Binding Executables}" />
+          </StackPanel>
+        </Border>
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

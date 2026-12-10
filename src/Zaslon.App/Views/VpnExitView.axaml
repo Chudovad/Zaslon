@@ -2,11 +2,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Zaslon.App.ViewModels"
              xmlns:v="using:Zaslon.App.Views"
+             xmlns:t="using:Zaslon.App.Texts"
              x:Class="Zaslon.App.Views.VpnExitView"
              x:DataType="vm:VpnExitViewModel">
   <StackPanel Classes="group">
     <TextBlock Classes="header" Text="Как программы выходят в сеть" />
-    <TextBlock Classes="hint" Text="При обрыве VPN Windows сама отправит трафик через обычную сеть. Фаервол этого не даст: он выпускает программы только так, как выбрано здесь." />
+    <TextBlock Classes="hint" Text="{x:Static t:PlatformTexts.VpnExit}" />
     <RadioButton Content="Через адаптер VPN" IsChecked="{Binding IsAdapter}" />
     <StackPanel Classes="group" Margin="28,0,0,0" IsVisible="{Binding IsAdapter}">
       <TextBlock Classes="hint" Text="Отметьте адаптер, который создаёт ваш VPN. Обычную сеть (Ethernet, Wi-Fi) не отмечайте: трафик пойдёт мимо VPN." />
@@ -14,6 +15,6 @@
     </StackPanel>
     <RadioButton Content="Через системный прокси на этом компьютере" IsChecked="{Binding IsProxy}" />
     <TextBlock Classes="warning" Margin="28,0,0,0" IsVisible="{Binding IsProxy}"
-               Text="Только если VPN работает как прокси и не создаёт адаптер. Программам доступны лишь этот компьютер и локальная сеть: без включённого прокси интернета у них не будет." />
+               Text="{x:Static t:PlatformTexts.ProxyWarning}" />
   </StackPanel>
 </UserControl>

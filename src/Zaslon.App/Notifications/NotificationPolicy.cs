@@ -33,7 +33,7 @@ internal sealed class NotificationPolicy(TimeProvider timeProvider)
     private static Notification ToNotification(ProtectionStatus? status)
     {
         var summary = StatusTexts.Summarize(status);
-        return new Notification(summary.Title, summary.Details);
+        return new Notification(summary.Indicator, summary.Title, summary.Details);
     }
 
     private Notification? AnnounceProblem(ProtectionStatus status)
@@ -46,17 +46,17 @@ internal sealed class NotificationPolicy(TimeProvider timeProvider)
 
         _announced = status.Problem;
         return status.Problem == NetworkProblem.None
-            ? new Notification("Сеть снова разрешена", "Программы продолжают работу.")
+            ? new Notification(Indicator.Safe, "Сеть снова разрешена", "Программы продолжают работу.")
             : ToNotification(status);
     }
 
     private static Notification? AnnounceFirewallError(ProtectionStatus? previous, ProtectionStatus status) =>
         status.FirewallError is { } error && error != previous?.FirewallError
-            ? new Notification("Правила фаервола не применены", error)
+            ? new Notification(Indicator.Attention, "Правила фаервола не применены", error)
             : null;
 
     private Notification? AnnouncePauseEnd(ProtectionStatus? previous, ProtectionStatus status) =>
         previous?.Mode == ProtectionMode.Paused && previous.PausedUntil <= timeProvider.GetUtcNow()
-            ? new Notification("Пауза закончилась", "Защита снова включена.")
+            ? new Notification(Indicator.Safe, "Пауза закончилась", "Защита снова включена.")
             : null;
 }
