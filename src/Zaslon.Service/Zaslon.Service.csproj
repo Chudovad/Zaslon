@@ -13,4 +13,7 @@
     <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" />
     <ProjectReference Include="..\Zaslon.Infrastructure.Windows\Zaslon.Infrastructure.Windows.csproj" />
   </ItemGroup>
+  <ItemGroup Condition="'$(TargetPlatformIdentifier)' != 'windows'">
+    <ProjectReference Include="..\Zaslon.Infrastructure.MacOS\Zaslon.Infrastructure.MacOS.csproj" />
+  </ItemGroup>
 </Project>
