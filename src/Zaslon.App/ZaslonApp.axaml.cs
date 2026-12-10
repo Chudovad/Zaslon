@@ -6,7 +6,7 @@ using Zaslon.App.Services;
 
 namespace Zaslon.App;
 
-internal sealed class ZaslonApp(SingleInstance instance) : Avalonia.Application
+internal sealed class ZaslonApp(ISingleInstance instance) : Avalonia.Application
 {
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 

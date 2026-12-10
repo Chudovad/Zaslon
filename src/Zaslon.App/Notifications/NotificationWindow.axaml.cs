@@ -25,14 +25,18 @@ internal sealed partial class NotificationWindow : Window
         MoveToCorner();
     }
 
-    /// <summary>The card has its own margin, so the window touches the edges of the screen.</summary>
+    /// <summary>
+    /// The card has its own margin, so the window touches the edges of the screen.
+    /// macOS shows notifications at the top under the menu bar, Windows at the bottom above the taskbar.
+    /// </summary>
     private void MoveToCorner()
     {
         if (Screens.Primary is { } screen)
         {
             var size = PixelSize.FromSize(Bounds.Size, screen.Scaling);
             var area = screen.WorkingArea;
-            Position = new PixelPoint(area.Right - size.Width, area.Bottom - size.Height);
+            var top = OperatingSystem.IsMacOS() ? area.Y : area.Bottom - size.Height;
+            Position = new PixelPoint(area.Right - size.Width, top);
         }
     }
 }
