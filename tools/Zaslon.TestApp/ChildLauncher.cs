@@ -4,7 +4,8 @@ namespace Zaslon.TestApp;
 
 internal static class ChildLauncher
 {
-    private const string RenamedExecutable = "Zaslon.TestChild.exe";
+    /// <summary>Executables of macOS have no extension.</summary>
+    private static readonly string RenamedExecutable = OperatingSystem.IsWindows() ? "Zaslon.TestChild.exe" : "Zaslon.TestChild";
 
     public static void Launch(TestAppOptions options)
     {

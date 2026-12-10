@@ -1,15 +1,14 @@
-using System.IO.Pipes;
 using System.Text.Json;
 using Microsoft.Extensions.Hosting;
+using Zaslon.Application.Abstractions;
 using Zaslon.Application.Protection;
 using Zaslon.Contracts;
-using Zaslon.Infrastructure.Windows.Ipc;
 
 namespace Zaslon.Service;
 
 /// <summary>Accepts connections of windows. Trouble with one of them does not affect protection.</summary>
 internal sealed class PipeWorker(
-    SecurePipeFactory pipes, ProtectionLoop loop, StatePublisher publisher, ClientMessageHandler handler) : BackgroundService
+    IClientListener listener, ProtectionLoop loop, StatePublisher publisher, ClientMessageHandler handler) : BackgroundService
 {
     private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(1);
 
@@ -19,9 +18,8 @@ internal sealed class PipeWorker(
         {
             try
             {
-                var pipe = pipes.Create();
-                await pipe.WaitForConnectionAsync(stoppingToken);
-                _ = ServeAsync(pipe, stoppingToken);
+                var connection = await listener.AcceptAsync(stoppingToken);
+                _ = ServeAsync(connection, stoppingToken);
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
@@ -30,9 +28,9 @@ internal sealed class PipeWorker(
         }
     }
 
-    private async Task ServeAsync(NamedPipeServerStream pipe, CancellationToken stoppingToken)
+    private async Task ServeAsync(Stream connection, CancellationToken stoppingToken)
     {
-        await using var stream = new MessageStream(pipe);
+        await using var stream = new MessageStream(connection);
         using var ending = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
         var client = new ClientConnection(stream);
         try

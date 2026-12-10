@@ -7,8 +7,8 @@ namespace Zaslon.App.Tests;
 
 public sealed class SettingsViewModelTests
 {
-    private static readonly NetworkAdapter Vpn = new(Guid.NewGuid(), "Vpn", "Tunnel", IsUp: true, 1);
-    private static readonly NetworkAdapter Ethernet = new(Guid.NewGuid(), "Ethernet", "Card", IsUp: true, 2);
+    private static readonly NetworkAdapter Vpn = new(Guid.NewGuid().ToString(), "Vpn", "Tunnel", IsUp: true, 1);
+    private static readonly NetworkAdapter Ethernet = new(Guid.NewGuid().ToString(), "Ethernet", "Card", IsUp: true, 2);
 
     private readonly FakeServiceClient _client = new();
     private readonly SettingsViewModel _page;

@@ -15,7 +15,7 @@ internal sealed class AppSession
 {
     private readonly IClassicDesktopStyleApplicationLifetime _desktop;
     private readonly ServiceClient _client;
-    private readonly SingleInstance _instance;
+    private readonly ISingleInstance _instance;
     private readonly MainWindow _window;
     private readonly TrayPresenter _tray;
     private readonly NotificationPolicy _notificationPolicy = new(TimeProvider.System);
@@ -24,7 +24,7 @@ internal sealed class AppSession
     private bool _isActivationChecked;
     private bool _isSetupShown;
 
-    public AppSession(IClassicDesktopStyleApplicationLifetime desktop, ServiceClient client, SingleInstance instance)
+    public AppSession(IClassicDesktopStyleApplicationLifetime desktop, ServiceClient client, ISingleInstance instance)
     {
         _desktop = desktop;
         _client = client;
@@ -46,8 +46,15 @@ internal sealed class AppSession
         }
     }
 
-    private static WindowsAutostart? CreateAutostart() =>
-        OperatingSystem.IsWindows() ? new WindowsAutostart() : null;
+    private static IAutostart? CreateAutostart()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return new WindowsAutostart();
+        }
+
+        return OperatingSystem.IsMacOS() ? new MacAutostart() : null;
+    }
 
     private void ShowWindow() => _window.ShowInFront();
 

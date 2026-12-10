@@ -1,4 +1,5 @@
 using Zaslon.Domain.Network;
+using Zaslon.Infrastructure.Network;
 using Zaslon.Infrastructure.Windows.Platform;
 
 namespace Zaslon.Infrastructure.Windows.Network;

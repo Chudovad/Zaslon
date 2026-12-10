@@ -17,6 +17,34 @@ public sealed class ProgramPresetsTests
         Assert.True(ProgramPresets.Claude.MatchesExecutable(path));
     }
 
+    [Theory]
+    [InlineData("Claude", "/Applications/Claude.app/Contents/MacOS/Claude")]
+    [InlineData("Claude Helper (Renderer)", "/Applications/Claude.app/Contents/Frameworks/Claude Helper (Renderer).app/Contents/MacOS/Claude Helper (Renderer)")]
+    [InlineData("claude", "/opt/homebrew/bin/claude")]
+    [InlineData("2.1.330", "/Users/me/.local/share/claude/versions/2.1.330")]
+    public void Claude_covers_macos_app_with_helpers_and_claude_code(string name, string path)
+    {
+        var process = Process(name, path);
+
+        Assert.True(ProgramPresets.Claude.Matches(process));
+        Assert.True(ProgramPresets.Claude.MatchesExecutable(path));
+    }
+
+    [Theory]
+    [InlineData("Cursor Helper", "/Applications/Cursor.app/Contents/Frameworks/Cursor Helper.app/Contents/MacOS/Cursor Helper")]
+    [InlineData("ChatGPT", "/Applications/ChatGPT.app/Contents/MacOS/ChatGPT")]
+    public void Other_presets_cover_macos_bundles(string name, string path) =>
+        Assert.Contains(ProgramPresets.All, preset => preset.Matches(Process(name, path)) && preset.MatchesExecutable(path));
+
+    [Fact]
+    public void Executable_name_is_taken_from_a_path_of_either_platform()
+    {
+        var matcher = new ProcessMatcher(MatchKind.ExecutableName, "claude.exe");
+
+        Assert.True(matcher.MatchesExecutable(@"C:\Tools\claude.exe"));
+        Assert.True(matcher.MatchesExecutable("/usr/local/bin/claude"));
+    }
+
     [Fact]
     public void Claude_code_run_by_node_is_frozen_but_node_is_not_filtered()
     {

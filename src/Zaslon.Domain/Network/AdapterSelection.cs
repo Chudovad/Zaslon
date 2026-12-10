@@ -10,6 +10,6 @@ public static class AdapterSelection
         [.. selected.Select(choice => Find(choice, present)).OfType<NetworkAdapter>().Distinct()];
 
     private static NetworkAdapter? Find(SelectedAdapter choice, IReadOnlyList<NetworkAdapter> present) =>
-        present.FirstOrDefault(adapter => adapter.Id == choice.Id)
+        present.FirstOrDefault(adapter => string.Equals(adapter.Id, choice.Id, StringComparison.OrdinalIgnoreCase))
         ?? present.FirstOrDefault(adapter => adapter.Name == choice.Name && adapter.Description == choice.Description);
 }

@@ -11,6 +11,8 @@ internal sealed partial class CustomProgramsViewModel : ObservableObject
     /// <summary>A shorter text would match nearly every program.</summary>
     private const int MinimumPatternLength = 4;
 
+    private const string BundleExtension = ".app";
+
     public event Action? Changed;
 
     public ObservableCollection<CustomProgramItem> Items { get; } = [];
@@ -40,11 +42,15 @@ internal sealed partial class CustomProgramsViewModel : ObservableObject
         }
     }
 
-    /// <summary>Fills the form with the chosen file.</summary>
+    /// <summary>
+    /// Fills the form with the chosen file. An application of macOS is a folder:
+    /// everything started from inside it belongs to it.
+    /// </summary>
     public void SuggestFile(string fileName)
     {
-        NewKind = MatchKindOption.Get(MatchKind.ExecutableName);
-        NewPattern = fileName;
+        var isBundle = fileName.EndsWith(BundleExtension, StringComparison.OrdinalIgnoreCase);
+        NewKind = MatchKindOption.Get(isBundle ? MatchKind.PathPart : MatchKind.ExecutableName);
+        NewPattern = isBundle ? $"/{fileName}/" : fileName;
         if (string.IsNullOrWhiteSpace(NewName))
         {
             NewName = Path.GetFileNameWithoutExtension(fileName);

@@ -1,6 +1,6 @@
 using Zaslon.Domain.Network;
 
-namespace Zaslon.Infrastructure.Windows.Network;
+namespace Zaslon.Infrastructure.Network;
 
 /// <summary>Understands "host:port" and "http=host:port;https=host:port;socks=host:port".</summary>
 public static class ProxyParser

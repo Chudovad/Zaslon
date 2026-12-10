@@ -2,57 +2,74 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Zaslon.App.ViewModels"
              xmlns:v="using:Zaslon.App.Views"
+             xmlns:t="using:Zaslon.App.Texts"
              x:Class="Zaslon.App.Views.SettingsView"
              x:DataType="vm:SettingsViewModel">
   <DockPanel>
     <v:SaveBar DockPanel.Dock="Bottom" />
     <ScrollViewer>
       <StackPanel Classes="page">
-        <StackPanel Classes="group" IsVisible="{Binding IsAutostartSupported}">
-          <CheckBox Content="Запускать окно Zaslon в трее при входе в Windows" IsChecked="{Binding IsAutostartEnabled}" />
-          <TextBlock Classes="hint" Text="Служба защищает программы и без окна. Без него нет значка и уведомлений." />
-        </StackPanel>
+        <TextBlock Classes="title" Text="Настройки" />
 
-        <v:VpnExitView DataContext="{Binding VpnExit}" />
+        <Border Classes="card" IsVisible="{Binding IsAutostartSupported}">
+          <StackPanel Classes="group">
+            <CheckBox Content="{x:Static t:PlatformTexts.Autostart}" IsChecked="{Binding IsAutostartEnabled}" />
+            <TextBlock Classes="hint" Text="Служба защищает программы и без окна. Без него нет значка и уведомлений." />
+          </StackPanel>
+        </Border>
 
-        <StackPanel Classes="group">
-          <TextBlock Classes="header" Text="Что проверять" />
-          <ComboBox ItemsSource="{Binding CheckModes}" SelectedItem="{Binding CheckMode}" MinWidth="420">
-            <ComboBox.ItemTemplate>
-              <DataTemplate x:DataType="vm:CheckModeOption">
-                <TextBlock Text="{Binding Name}" />
-              </DataTemplate>
-            </ComboBox.ItemTemplate>
-          </ComboBox>
-          <TextBlock Classes="hint" Text="Второй вариант подходит, если VPN пускает сервисы определения адреса напрямую." />
-        </StackPanel>
+        <Border Classes="card">
+          <v:VpnExitView DataContext="{Binding VpnExit}" />
+        </Border>
 
-        <StackPanel Classes="group">
-          <TextBlock Classes="header" Text="Как часто проверять, секунд" />
-          <Grid ColumnDefinitions="Auto,160" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="8">
-            <TextBlock Text="Когда всё в порядке" VerticalAlignment="Center" />
-            <NumericUpDown Grid.Column="1" Minimum="1" Maximum="60" FormatString="0" Value="{Binding SafeInterval}" />
-            <TextBlock Grid.Row="1" Text="Когда есть проблема" VerticalAlignment="Center" />
-            <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="60" FormatString="0" Value="{Binding UnsafeInterval}" />
-          </Grid>
-        </StackPanel>
+        <Border Classes="card">
+          <StackPanel Classes="group">
+            <TextBlock Classes="header" Text="Что проверять" />
+            <ComboBox ItemsSource="{Binding CheckModes}" SelectedItem="{Binding CheckMode}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:CheckModeOption">
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Classes="hint" Text="Второй вариант подходит, если VPN пускает сервисы определения адреса напрямую." />
+          </StackPanel>
+        </Border>
 
-        <StackPanel Classes="group">
-          <TextBlock Classes="header" Text="Сервисы проверки IPv4" />
-          <TextBox Text="{Binding V4Services}" AcceptsReturn="True" MinHeight="110" />
-          <TextBlock Classes="hint" Text="По одному адресу https:// в строке. Адрес считается подтверждённым, если совпали два ответа." />
-        </StackPanel>
+        <Border Classes="card">
+          <StackPanel Classes="group">
+            <TextBlock Classes="header" Text="Как часто проверять, секунд" />
+            <Grid ColumnDefinitions="*,160" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="8">
+              <TextBlock Text="Когда всё в порядке" VerticalAlignment="Center" />
+              <NumericUpDown Grid.Column="1" Minimum="1" Maximum="60" FormatString="0" Value="{Binding SafeInterval}" />
+              <TextBlock Grid.Row="1" Text="Когда есть проблема" VerticalAlignment="Center" />
+              <NumericUpDown Grid.Row="1" Grid.Column="1" Minimum="1" Maximum="60" FormatString="0" Value="{Binding UnsafeInterval}" />
+            </Grid>
+          </StackPanel>
+        </Border>
 
-        <StackPanel Classes="group">
-          <TextBlock Classes="header" Text="Сервисы проверки IPv6" />
-          <TextBox Text="{Binding V6Services}" AcceptsReturn="True" MinHeight="80" />
-        </StackPanel>
+        <Border Classes="card">
+          <StackPanel Classes="group">
+            <TextBlock Classes="header" Text="Сервисы проверки IPv4" />
+            <TextBox Text="{Binding V4Services}" AcceptsReturn="True" MinHeight="110" />
+            <TextBlock Classes="hint" Text="По одному адресу https:// в строке. Адрес считается подтверждённым, если совпали два ответа." />
+          </StackPanel>
+        </Border>
 
-        <StackPanel Classes="group">
-          <TextBlock Classes="header" Text="Защищаемые сервисы" />
-          <TextBox Text="{Binding ProtectedHosts}" AcceptsReturn="True" MinHeight="95" />
-          <TextBlock Classes="hint" Text="По одному имени в строке. Через /cdn-cgi/trace они сообщают, какой адрес видят: так замечается VPN, который пускает часть сайтов напрямую." />
-        </StackPanel>
+        <Border Classes="card">
+          <StackPanel Classes="group">
+            <TextBlock Classes="header" Text="Сервисы проверки IPv6" />
+            <TextBox Text="{Binding V6Services}" AcceptsReturn="True" MinHeight="80" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+          <StackPanel Classes="group">
+            <TextBlock Classes="header" Text="Защищаемые сервисы" />
+            <TextBox Text="{Binding ProtectedHosts}" AcceptsReturn="True" MinHeight="95" />
+            <TextBlock Classes="hint" Text="По одному имени в строке. Через /cdn-cgi/trace они сообщают, какой адрес видят: так замечается VPN, который пускает часть сайтов напрямую." />
+          </StackPanel>
+        </Border>
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

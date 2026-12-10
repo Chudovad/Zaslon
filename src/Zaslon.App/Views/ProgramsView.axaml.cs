@@ -11,7 +11,7 @@ internal sealed partial class ProgramsView : UserControl
     private static readonly FilePickerOpenOptions Options = new()
     {
         Title = "Программа для защиты",
-        FileTypeFilter = [new FilePickerFileType("Программы") { Patterns = ["*.exe"] }],
+        FileTypeFilter = [new FilePickerFileType("Программы") { Patterns = [OperatingSystem.IsMacOS() ? "*.app" : "*.exe"] }],
     };
 
     public ProgramsView() => AvaloniaXamlLoader.Load(this);

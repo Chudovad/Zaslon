@@ -3,17 +3,19 @@ using Zaslon.Domain.Processes;
 
 namespace Zaslon.Application.Tests.Freezing;
 
-public sealed class ProcessFreezerTests
+/// <summary>Runs for both kinds of suspension: see <see cref="FakeSuspender"/>.</summary>
+public abstract class ProcessFreezerTests
 {
     private static readonly ProcessIdentity First = new(10, DateTimeOffset.UnixEpoch);
     private static readonly ProcessIdentity Second = new(11, DateTimeOffset.UnixEpoch);
 
-    private readonly FakeSuspender _suspender = new();
+    private readonly FakeSuspender _suspender;
     private readonly FakeJournal _journal = new();
     private readonly ProcessFreezer _freezer;
 
-    public ProcessFreezerTests()
+    protected ProcessFreezerTests(bool suspensionsAddUp)
     {
+        _suspender = new FakeSuspender(suspensionsAddUp);
         _freezer = new ProcessFreezer(_suspender, _journal);
         _suspender.Start(First);
         _suspender.Start(Second);

@@ -8,8 +8,7 @@ internal static class StatusTexts
     /// <param name="status">Null when the service does not answer.</param>
     public static StatusSummary Summarize(ProtectionStatus? status) => status?.Mode switch
     {
-        null => new(Indicator.Attention, "Служба не отвечает",
-            "Замороженные программы и правила фаервола остаются, пока служба Zaslon не запустится."),
+        null => new(Indicator.Attention, "Служба не отвечает", PlatformTexts.ServiceSilent),
         ProtectionMode.NotConfigured => new(Indicator.Attention, "Защита не настроена",
             "Программы работают без защиты, пока настройка не подтверждена."),
         ProtectionMode.Paused => new(Indicator.Attention, DescribePause(status), "Программы работают без защиты."),

@@ -1,11 +1,8 @@
-using System.ServiceProcess;
+using Zaslon.Application.Abstractions;
 using Zaslon.Application.Freezing;
 using Zaslon.Contracts;
 using Zaslon.Domain.Settings;
 using Zaslon.Infrastructure.Storage;
-using Zaslon.Infrastructure.Windows.Firewall;
-using Zaslon.Infrastructure.Windows.Platform;
-using Zaslon.Infrastructure.Windows.Processes;
 
 namespace Zaslon.Service;
 
@@ -13,7 +10,7 @@ namespace Zaslon.Service;
 /// Removes all rules and resumes all programs, whether the service works or not.
 /// Every step runs even if the previous ones have failed.
 /// </summary>
-internal sealed class UnblockCommand(ServiceOptions options)
+internal sealed class UnblockCommand(ServiceOptions options, IServicePlatform platform)
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
@@ -47,7 +44,7 @@ internal sealed class UnblockCommand(ServiceOptions options)
 
     private async Task TurnOffServiceAsync(CancellationToken cancellationToken)
     {
-        await using var stream = await ZaslonPipe.ConnectAsync(options.PipeName, TimeSpan.FromSeconds(2), cancellationToken);
+        await using var stream = await options.Address.ConnectAsync(TimeSpan.FromSeconds(2), cancellationToken);
         await stream.WriteAsync<ClientMessage>(new TurnOffMessage(), cancellationToken);
         while (await stream.ReadAsync<ServerMessage>(cancellationToken) is { } message)
         {
@@ -67,33 +64,26 @@ internal sealed class UnblockCommand(ServiceOptions options)
         }
     }
 
-    /// <summary>The service is named after its pipe, so a debug build does not stop the installed one.</summary>
-    private Task StopServiceAsync(CancellationToken cancellationToken) => Task.Run(() =>
-    {
-        using var service = new ServiceController(options.PipeName);
-        if (service.Status != ServiceControllerStatus.Stopped)
-        {
-            service.Stop();
-            service.WaitForStatus(ServiceControllerStatus.Stopped, Timeout);
-        }
-    }, cancellationToken);
+    /// <summary>The service is named after its address, so a debug build does not stop the installed one.</summary>
+    private Task StopServiceAsync(CancellationToken cancellationToken) =>
+        Task.Run(() => platform.CreateServiceControl().Stop(Timeout), cancellationToken);
 
     private async Task RememberOffAsync(CancellationToken cancellationToken)
     {
         var store = new JsonRuntimeStateStore(options.RuntimePath);
         RuntimeState state = await store.LoadAsync(cancellationToken);
-        await store.SaveAsync(state with { OffBootId = new WindowsBootIdentity().GetBootId() }, cancellationToken);
+        await store.SaveAsync(state with { OffBootId = platform.CreateBootIdentity().GetBootId() }, cancellationToken);
     }
 
-    private static Task RemoveRulesAsync(CancellationToken cancellationToken)
+    private Task RemoveRulesAsync(CancellationToken cancellationToken)
     {
-        new WindowsFirewall().RemoveAll();
+        platform.CreateFirewall().RemoveAll();
         return Task.CompletedTask;
     }
 
     private Task ResumeProgramsAsync(CancellationToken cancellationToken)
     {
         var journal = new JsonFreezeJournal(options.FreezeJournalPath);
-        return new ProcessFreezer(new WindowsProcessSuspender(), journal).ResumeRecordedAsync(cancellationToken);
+        return new ProcessFreezer(platform.CreateProcessSuspender(), journal).ResumeRecordedAsync(cancellationToken);
     }
 }

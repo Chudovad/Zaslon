@@ -61,3 +61,9 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+###############################################################################
+# Scripts and property lists of macOS run there, so they keep Unix line endings.
+###############################################################################
+install/macos/** text eol=lf
+install/macos/*.png binary

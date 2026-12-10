@@ -4,21 +4,31 @@
              x:Class="Zaslon.App.Views.JournalView"
              x:DataType="vm:JournalViewModel">
   <ScrollViewer>
-    <ItemsControl ItemsSource="{Binding Items}" Margin="24,20">
-      <ItemsControl.ItemsPanel>
-        <ItemsPanelTemplate>
-          <VirtualizingStackPanel />
-        </ItemsPanelTemplate>
-      </ItemsControl.ItemsPanel>
-      <ItemsControl.ItemTemplate>
-        <DataTemplate x:DataType="vm:JournalItem">
-          <Grid ColumnDefinitions="120,*" Margin="0,4">
-            <TextBlock Classes="hint" Text="{Binding Time}" />
-            <SelectableTextBlock Grid.Column="1" Text="{Binding Message}" TextWrapping="Wrap"
-                                 Classes.warning="{Binding IsWarning}" Classes.error="{Binding IsError}" />
-          </Grid>
-        </DataTemplate>
-      </ItemsControl.ItemTemplate>
-    </ItemsControl>
+    <StackPanel Classes="page">
+      <TextBlock Classes="title" Text="Журнал" />
+      <Border Classes="card flush" ClipToBounds="True" IsVisible="{Binding !!Items.Count}">
+        <!-- Сдвиг прячет линию над первой строкой под рамкой карточки. -->
+        <ItemsControl ItemsSource="{Binding Items}" Margin="0,-1,0,0">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <VirtualizingStackPanel />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:JournalItem">
+              <Border Classes="row">
+                <Grid ColumnDefinitions="Auto,110,*" ColumnSpacing="10">
+                  <Ellipse Classes="dot" Classes.warning="{Binding IsWarning}" Classes.error="{Binding IsError}"
+                           VerticalAlignment="Top" Margin="0,6,0,0" />
+                  <TextBlock Grid.Column="1" Classes="hint" Text="{Binding Time}" Margin="0,1,0,0" />
+                  <SelectableTextBlock Grid.Column="2" Text="{Binding Message}" TextWrapping="Wrap"
+                                       Classes.warning="{Binding IsWarning}" Classes.error="{Binding IsError}" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+    </StackPanel>
   </ScrollViewer>
 </UserControl>

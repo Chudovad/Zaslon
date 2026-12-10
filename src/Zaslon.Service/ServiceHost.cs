@@ -4,15 +4,8 @@ using Zaslon.Application.Abstractions;
 using Zaslon.Application.Checks;
 using Zaslon.Application.Freezing;
 using Zaslon.Application.Protection;
-using Zaslon.Contracts;
 using Zaslon.Infrastructure.Network;
 using Zaslon.Infrastructure.Storage;
-using Zaslon.Infrastructure.Windows.Firewall;
-using Zaslon.Infrastructure.Windows.Ipc;
-using Zaslon.Infrastructure.Windows.Network;
-using Zaslon.Infrastructure.Windows.Platform;
-using Zaslon.Infrastructure.Windows.Processes;
-using Zaslon.Infrastructure.Windows.Programs;
 
 namespace Zaslon.Service;
 
@@ -21,8 +14,10 @@ internal static class ServiceHost
     public static async Task<int> RunAsync(ServiceOptions options)
     {
         var builder = Host.CreateApplicationBuilder();
-        builder.Services.AddWindowsService(service => service.ServiceName = ZaslonPipe.ServiceName);
-        AddPlatform(builder.Services, options);
+#if WINDOWS
+        builder.Services.AddWindowsService(service => service.ServiceName = options.Address.Name);
+#endif
+        AddPlatform(builder.Services, ServicePlatform.Create(options));
         AddStorage(builder.Services, options);
         AddProtection(builder.Services);
 
@@ -31,26 +26,24 @@ internal static class ServiceHost
         return Environment.ExitCode;
     }
 
-    private static void AddPlatform(IServiceCollection services, ServiceOptions options)
+    /// <summary>Registered by factories, so that the container disposes what it has created.</summary>
+    private static void AddPlatform(IServiceCollection services, IServicePlatform platform)
     {
         services.AddSingleton(TimeProvider.System);
-        services.AddSingleton(options.User);
-        services.AddSingleton(new SecurePipeFactory(options.PipeName, options.User));
-        services.AddSingleton<IBootIdentity, WindowsBootIdentity>();
-        services.AddSingleton<INetworkEnvironment, WindowsNetworkEnvironment>();
+        services.AddSingleton(_ => platform.CreateClientListener());
+        services.AddSingleton(_ => platform.CreateBootIdentity());
+        services.AddSingleton(provider => platform.CreateNetworkEnvironment(provider.GetRequiredService<TimeProvider>()));
         services.AddSingleton<IAddressServices, HttpAddressServices>();
-        services.AddSingleton<IProcessSuspender, WindowsProcessSuspender>();
-        services.AddSingleton<NetworkEvents>();
-        services.AddSingleton<PowerEvents>();
-        services.AddSingleton<InstallFolderWatcher>();
+        services.AddSingleton(_ => platform.CreateProcessSuspender());
+        services.AddSingleton(_ => platform.CreateSystemEvents());
 #if DEBUG
-        services.AddSingleton<IProcessCatalog>(new Development.TestAppCatalog(new WindowsProcessCatalog()));
-        services.AddSingleton<IFirewall>(new Development.TestAppFirewall(new WindowsFirewall()));
-        services.AddSingleton<IExecutableFinder>(new Development.TestAppFinder());
+        services.AddSingleton<IProcessCatalog>(_ => new Development.TestAppCatalog(platform.CreateProcessCatalog()));
+        services.AddSingleton<IFirewall>(_ => new Development.TestAppFirewall(platform.CreateFirewall()));
+        services.AddSingleton<IExecutableFinder>(_ => new Development.TestAppFinder());
 #else
-        services.AddSingleton<IProcessCatalog, WindowsProcessCatalog>();
-        services.AddSingleton<IFirewall, WindowsFirewall>();
-        services.AddSingleton<IExecutableFinder, WindowsExecutableFinder>();
+        services.AddSingleton(_ => platform.CreateProcessCatalog());
+        services.AddSingleton(_ => platform.CreateFirewall());
+        services.AddSingleton(_ => platform.CreateExecutableFinder());
 #endif
     }
 

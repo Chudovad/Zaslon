@@ -8,7 +8,7 @@ using Windows.Win32.UI.WindowsAndMessaging;
 namespace Zaslon.Infrastructure.Windows.Platform;
 
 /// <summary>Sleep notifications. Windows waits for the handlers, so they must be quick.</summary>
-public sealed unsafe class PowerEvents : IDisposable
+internal sealed unsafe class PowerEvents : IDisposable
 {
     private readonly PDEVICE_NOTIFY_CALLBACK_ROUTINE _callback;
     private readonly SubscribeParameters* _parameters;

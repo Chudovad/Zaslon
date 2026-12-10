@@ -8,7 +8,7 @@ using Windows.Win32.NetworkManagement.IpHelper;
 namespace Zaslon.Infrastructure.Windows.Network;
 
 /// <summary>Tells that routes or addresses have changed.</summary>
-public sealed unsafe class NetworkEvents : IDisposable
+internal sealed unsafe class NetworkEvents : IDisposable
 {
     private readonly PIPFORWARD_CHANGE_CALLBACK _callback;
     private readonly HANDLE _registration;

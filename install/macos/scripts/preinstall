@@ -1,0 +1,5 @@
+#!/bin/bash
+# Перед обновлением останавливает окно и старую службу. Замороженные программы новая служба подхватит сама.
+/usr/bin/pkill -x Zaslon.App || true
+/bin/launchctl bootout system/io.github.chudovad.zaslon 2>/dev/null || true
+exit 0

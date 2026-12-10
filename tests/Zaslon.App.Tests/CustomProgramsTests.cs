@@ -30,6 +30,22 @@ public sealed class CustomProgramsTests
         Assert.Empty(_programs.Items);
     }
 
+    [Fact]
+    public void Chosen_executable_is_matched_by_name()
+    {
+        _programs.SuggestFile("app.exe");
+
+        Assert.Equal(("app", MatchKind.ExecutableName, "app.exe"), (_programs.NewName, _programs.NewKind.Kind, _programs.NewPattern));
+    }
+
+    [Fact]
+    public void Chosen_macos_application_is_matched_by_its_folder()
+    {
+        _programs.SuggestFile("Claude.app");
+
+        Assert.Equal(("Claude", MatchKind.PathPart, "/Claude.app/"), (_programs.NewName, _programs.NewKind.Kind, _programs.NewPattern));
+    }
+
     private void Add(string name, MatchKind kind, string pattern)
     {
         _programs.NewName = name;
