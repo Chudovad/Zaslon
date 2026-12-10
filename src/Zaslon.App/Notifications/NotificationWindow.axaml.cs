@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 
@@ -8,17 +7,17 @@ namespace Zaslon.App.Notifications;
 
 internal sealed partial class NotificationWindow : Window
 {
-    private const int ScreenMargin = 16;
-
-    public NotificationWindow() => AvaloniaXamlLoader.Load(this);
+    public NotificationWindow()
+    {
+        AvaloniaXamlLoader.Load(this);
+        // The button handles its own press, so closing does not count as pressing the card.
+        this.GetControl<Border>("Card").PointerPressed += (_, _) => Pressed?.Invoke();
+        this.GetControl<Button>("CloseButton").Click += (_, _) => Dismissed?.Invoke();
+    }
 
     public event Action? Pressed;
 
-    protected override void OnPointerPressed(PointerPressedEventArgs e)
-    {
-        base.OnPointerPressed(e);
-        Pressed?.Invoke();
-    }
+    public event Action? Dismissed;
 
     protected override void OnLoaded(RoutedEventArgs e)
     {
@@ -26,14 +25,14 @@ internal sealed partial class NotificationWindow : Window
         MoveToCorner();
     }
 
+    /// <summary>The card has its own margin, so the window touches the edges of the screen.</summary>
     private void MoveToCorner()
     {
         if (Screens.Primary is { } screen)
         {
             var size = PixelSize.FromSize(Bounds.Size, screen.Scaling);
-            var margin = (int)(ScreenMargin * screen.Scaling);
             var area = screen.WorkingArea;
-            Position = new PixelPoint(area.Right - size.Width - margin, area.Bottom - size.Height - margin);
+            Position = new PixelPoint(area.Right - size.Width, area.Bottom - size.Height);
         }
     }
 }

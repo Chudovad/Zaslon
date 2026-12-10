@@ -2,54 +2,85 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Zaslon.App.ViewModels"
              xmlns:t="using:Zaslon.App.Texts"
+             xmlns:c="using:Zaslon.App.Controls"
              x:Class="Zaslon.App.Views.StatusView"
              x:DataType="vm:StatusViewModel">
   <ScrollViewer>
     <StackPanel Classes="page">
-      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
-        <Ellipse Width="20" Height="20" VerticalAlignment="Top" Margin="0,6,0,0"
-                 Classes.safe="{Binding Summary.Indicator, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static t:Indicator.Safe}}"
-                 Classes.attention="{Binding Summary.Indicator, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static t:Indicator.Attention}}"
-                 Classes.frozen="{Binding Summary.Indicator, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static t:Indicator.Frozen}}" />
-        <StackPanel Grid.Column="1" Spacing="4">
-          <TextBlock Classes="title" Text="{Binding Summary.Title}" />
-          <TextBlock Text="{Binding Summary.Details}" />
+      <Border Classes="card flush">
+        <StackPanel>
+          <Border Classes="row first">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Margin="0,7">
+              <c:StatusBadge Indicator="{Binding Summary.Indicator}" VerticalAlignment="Top" />
+              <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                <TextBlock Classes="title" Text="{Binding Summary.Title}" />
+                <TextBlock Classes="secondary" Text="{Binding Summary.Details}" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <Border Classes="row">
+            <StackPanel Spacing="8">
+              <WrapPanel ItemSpacing="8" LineSpacing="8">
+                <Button Content="Включить защиту" Classes="accent" Command="{Binding ActivateCommand}" IsVisible="{Binding CanActivate}" />
+                <Button Content="Проверить сейчас" Command="{Binding CheckCommand}" />
+                <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding CanPause}">
+                  <TextBlock Classes="secondary" Text="Пауза" Margin="12,0,0,0" VerticalAlignment="Center" />
+                  <ItemsControl ItemsSource="{Binding PauseOptions}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" Spacing="8" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="t:PauseOption">
+                        <Button Content="{Binding Name}" CommandParameter="{Binding}"
+                                Command="{Binding $parent[ItemsControl].((vm:StatusViewModel)DataContext).PauseCommand}" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </WrapPanel>
+              <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+          </Border>
         </StackPanel>
-      </Grid>
+      </Border>
 
-      <StackPanel Classes="group">
-        <WrapPanel ItemSpacing="8" LineSpacing="8">
-          <Button Content="Включить защиту" Classes="accent" Command="{Binding ActivateCommand}" IsVisible="{Binding CanActivate}" />
-          <Button Content="Проверить сейчас" Command="{Binding CheckCommand}" />
-          <ItemsControl ItemsSource="{Binding PauseOptions}" IsVisible="{Binding CanPause}">
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate>
-                <WrapPanel ItemSpacing="8" LineSpacing="8" />
-              </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="t:PauseOption">
-                <Button Content="{Binding Name, StringFormat='Пауза: {0}'}" CommandParameter="{Binding}"
-                        Command="{Binding $parent[ItemsControl].((vm:StatusViewModel)DataContext).PauseCommand}" />
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </WrapPanel>
-        <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      </StackPanel>
-
-      <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="24" RowSpacing="12">
-        <TextBlock Classes="hint" Text="IPv4" />
-        <SelectableTextBlock Grid.Column="1" Text="{Binding V4}" />
-        <TextBlock Classes="hint" Grid.Row="1" Text="IPv6" />
-        <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="{Binding V6}" />
-        <TextBlock Classes="hint" Grid.Row="2" Text="Защищаемые сервисы" />
-        <SelectableTextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Services}" />
-        <TextBlock Classes="hint" Grid.Row="3" Text="Выход в сеть" />
-        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Exit}" />
-        <TextBlock Classes="hint" Grid.Row="4" Text="Программы" />
-        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Programs}" />
-      </Grid>
+      <Border Classes="card flush">
+        <StackPanel>
+          <Border Classes="row first">
+            <Grid ColumnDefinitions="170,*">
+              <TextBlock Classes="secondary" Text="IPv4" />
+              <SelectableTextBlock Grid.Column="1" Text="{Binding V4}" />
+            </Grid>
+          </Border>
+          <Border Classes="row">
+            <Grid ColumnDefinitions="170,*">
+              <TextBlock Classes="secondary" Text="IPv6" />
+              <SelectableTextBlock Grid.Column="1" Text="{Binding V6}" />
+            </Grid>
+          </Border>
+          <Border Classes="row">
+            <Grid ColumnDefinitions="170,*">
+              <TextBlock Classes="secondary" Text="Защищаемые сервисы" />
+              <SelectableTextBlock Grid.Column="1" Text="{Binding Services}" LineHeight="21" />
+            </Grid>
+          </Border>
+          <Border Classes="row">
+            <Grid ColumnDefinitions="170,*">
+              <TextBlock Classes="secondary" Text="Выход в сеть" />
+              <TextBlock Grid.Column="1" Text="{Binding Exit}" />
+            </Grid>
+          </Border>
+          <Border Classes="row">
+            <Grid ColumnDefinitions="170,*">
+              <TextBlock Classes="secondary" Text="Программы" />
+              <TextBlock Grid.Column="1" Text="{Binding Programs}" />
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
 
       <TextBlock Classes="error" Text="{Binding FirewallError, StringFormat='Фаервол: {0}'}"
                  IsVisible="{Binding FirewallError, Converter={x:Static ObjectConverters.IsNotNull}}" />
