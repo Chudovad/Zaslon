@@ -11,10 +11,10 @@ internal static class AppProfile
 #if DEBUG
     public const string Name = "Zaslon (отладка)";
 
-    public const string PipeName = ZaslonPipe.DevelopmentName;
+    public static ServiceAddress Service => ServiceAddress.Development;
 #else
     public const string Name = "Zaslon";
 
-    public const string PipeName = ZaslonPipe.ServiceName;
+    public static ServiceAddress Service => ServiceAddress.Installed;
 #endif
 }

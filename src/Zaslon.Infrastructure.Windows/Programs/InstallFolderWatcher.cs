@@ -4,7 +4,7 @@ using Zaslon.Infrastructure.Windows.Platform;
 namespace Zaslon.Infrastructure.Windows.Programs;
 
 /// <summary>Tells that an executable has appeared where preset programs are installed.</summary>
-public sealed class InstallFolderWatcher : IDisposable
+internal sealed class InstallFolderWatcher : IDisposable
 {
     private readonly List<FileSystemWatcher> _watchers = [];
 

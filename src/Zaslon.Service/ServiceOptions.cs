@@ -1,24 +1,29 @@
-using System.Security.Principal;
 using Zaslon.Contracts;
-using Zaslon.Infrastructure.Windows.Platform;
 
 namespace Zaslon.Service;
 
-/// <summary>Where the service keeps its data and whom it serves.</summary>
-internal sealed record ServiceOptions(string DataFolder, string PipeName, ProtectedUser User)
+/// <summary>Where the service keeps its data, how windows reach it and whom it serves.</summary>
+/// <param name="User">Passed by the installer: the service runs under another account. Null means the current user.</param>
+internal sealed record ServiceOptions(string DataFolder, ServiceAddress Address, string? User)
 {
     private const string UserOption = "--user";
 
 #if DEBUG
-    private static readonly string Folder = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Zaslon.Dev");
+    private const string FolderName = "Zaslon.Dev";
 
-    private const string Pipe = ZaslonPipe.DevelopmentName;
+    private static readonly ServiceAddress Service = ServiceAddress.Development;
+
+    private static string Folder => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), FolderName);
 #else
-    private static readonly string Folder = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Zaslon");
+    private const string FolderName = "Zaslon";
 
-    private const string Pipe = ZaslonPipe.ServiceName;
+    private static readonly ServiceAddress Service = ServiceAddress.Installed;
+
+    /// <summary>On macOS the common data folder of .NET is /usr/share, which is not for data.</summary>
+    private static string Folder => OperatingSystem.IsMacOS()
+        ? Path.Combine("/Library/Application Support", FolderName)
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), FolderName);
 #endif
 
     public string SettingsPath => Path.Combine(DataFolder, "settings.json");
@@ -29,13 +34,10 @@ internal sealed record ServiceOptions(string DataFolder, string PipeName, Protec
 
     public string EventJournalPath => Path.Combine(DataFolder, "journal.jsonl");
 
-    /// <summary>The installer passes the SID of the user: the service runs under another account.</summary>
     public static ServiceOptions Parse(string[] args)
     {
         var index = Array.IndexOf(args, UserOption);
-        var user = index >= 0 && index + 1 < args.Length
-            ? new ProtectedUser(new SecurityIdentifier(args[index + 1]))
-            : ProtectedUser.Current();
-        return new ServiceOptions(Folder, Pipe, user);
+        var user = index >= 0 && index + 1 < args.Length ? args[index + 1] : null;
+        return new ServiceOptions(Folder, Service, user);
     }
 }

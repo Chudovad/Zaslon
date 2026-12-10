@@ -15,7 +15,7 @@ public sealed record ProcessMatcher(MatchKind Kind, string Pattern)
     /// <summary>A command line identifies a process, not its executable: blocking node.exe would block every node.</summary>
     public bool MatchesExecutable(string path) => Kind switch
     {
-        MatchKind.ExecutableName => IsNamed(Path.GetFileName(path)),
+        MatchKind.ExecutableName => IsNamed(ExecutableName.FromPath(path)),
         MatchKind.PathPart => IsPartOf(path),
         _ => false,
     };

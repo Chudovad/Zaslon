@@ -68,7 +68,7 @@ public sealed class WindowsNetworkEnvironment(ProtectedUser user, TimeProvider t
     private static NetworkAdapter? Describe(NetworkInterface adapter, ulong? internetAdapter) =>
         Guid.TryParse(adapter.Id, out var id) && AdapterLuid.Find(id) is { } luid
             ? new NetworkAdapter(
-                id,
+                id.ToString(),
                 adapter.Name,
                 adapter.Description,
                 adapter.OperationalStatus == OperationalStatus.Up,

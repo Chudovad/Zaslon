@@ -14,7 +14,7 @@ public sealed class SetupViewModelTests
     {
         _setup = new SetupViewModel(_client);
         _client.Receive(new ZaslonSettings());
-        _client.Receive(new NetworkAdapter(Guid.NewGuid(), "Vpn", "Tunnel", IsUp: true, InstanceId: 1));
+        _client.Receive(new NetworkAdapter(Guid.NewGuid().ToString(), "Vpn", "Tunnel", IsUp: true, InstanceId: 1));
         _client.Receive(Statuses.NotConfigured with { V4Address = "203.0.113.7", V4Country = "DE" });
     }
 

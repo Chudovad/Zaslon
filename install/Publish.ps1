@@ -9,6 +9,9 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $artifacts = Join-Path $root 'artifacts'
 
+# Служба собирается и под macOS, поэтому у неё платформа указывается явно.
+$frameworks = @{ Service = 'net10.0-windows10.0.19041.0'; App = 'net10.0' }
+
 foreach ($project in 'Service', 'App') {
     $output = Join-Path $artifacts $project
     if (Test-Path $output) {
@@ -16,7 +19,7 @@ foreach ($project in 'Service', 'App') {
     }
 
     $source = Join-Path $root "src\Zaslon.$project\Zaslon.$project.csproj"
-    $arguments = @($source, '--configuration', 'Release', '--runtime', 'win-x64', '--self-contained', 'true', '--output', $output, '--nologo')
+    $arguments = @($source, '--configuration', 'Release', '--framework', $frameworks[$project], '--runtime', 'win-x64', '--self-contained', 'true', '--output', $output, '--nologo')
     if ($Version) {
         $arguments += "-p:Version=$Version"
     }

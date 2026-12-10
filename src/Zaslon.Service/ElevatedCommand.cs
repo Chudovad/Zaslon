@@ -1,12 +1,11 @@
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Security.Principal;
 
 namespace Zaslon.Service;
 
 /// <summary>
-/// Runs a console command with administrator rights, asking Windows for them when they are missing.
-/// Then a plain shortcut is enough to start the command.
+/// Runs a console command with administrator rights. Windows is asked for them when they are missing,
+/// so a plain shortcut is enough to start the command; elsewhere the command has to be run with sudo.
 /// </summary>
 internal static class ElevatedCommand
 {
@@ -17,9 +16,9 @@ internal static class ElevatedCommand
 
     public static async Task<int> RunAsync(string[] args, Func<Task<int>> command)
     {
-        if (!IsAdministrator())
+        if (!Environment.IsPrivilegedProcess)
         {
-            return RestartElevated(args);
+            return OperatingSystem.IsWindows() ? RestartElevated(args) : AskForSudo();
         }
 
         var exitCode = await command();
@@ -32,10 +31,10 @@ internal static class ElevatedCommand
         return exitCode;
     }
 
-    private static bool IsAdministrator()
+    private static int AskForSudo()
     {
-        using var identity = WindowsIdentity.GetCurrent();
-        return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
+        Console.WriteLine("Команде нужны права администратора: запустите её через sudo.");
+        return 1;
     }
 
     /// <summary>The elevated copy opens its own window, so this one only waits for it.</summary>

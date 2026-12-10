@@ -225,7 +225,7 @@ public sealed class ProtectionEngineTests
     [Fact]
     public async Task Missing_adapter_freezes_and_loses_its_permission()
     {
-        var adapter = new NetworkAdapter(Guid.NewGuid(), "VPN", "Tunnel", IsUp: true, InstanceId: 1);
+        var adapter = new NetworkAdapter(Guid.NewGuid().ToString(), "VPN", "Tunnel", IsUp: true, InstanceId: 1);
         _network.Adapters.Add(adapter);
         _store.Settings = CreateSettings() with { Adapters = [new SelectedAdapter(adapter.Id, adapter.Name, adapter.Description)] };
         var engine = await StartSafeAsync();
@@ -243,9 +243,9 @@ public sealed class ProtectionEngineTests
     [Fact]
     public async Task Recreated_adapter_is_permitted_by_its_new_id()
     {
-        var recreated = new NetworkAdapter(Guid.NewGuid(), "VPN", "Tunnel", IsUp: true, InstanceId: 2);
+        var recreated = new NetworkAdapter(Guid.NewGuid().ToString(), "VPN", "Tunnel", IsUp: true, InstanceId: 2);
         _network.Adapters.Add(recreated);
-        _store.Settings = CreateSettings() with { Adapters = [new SelectedAdapter(Guid.NewGuid(), "VPN", "Tunnel")] };
+        _store.Settings = CreateSettings() with { Adapters = [new SelectedAdapter(Guid.NewGuid().ToString(), "VPN", "Tunnel")] };
         await StartSafeAsync();
 
         Assert.Equal([recreated.Id], _firewall.Policy!.AdapterIds);

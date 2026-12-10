@@ -15,7 +15,7 @@ internal sealed class ZaslonApp(SingleInstance instance) : Avalonia.Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
-            var session = new AppSession(desktop, new ServiceClient(AppProfile.PipeName), instance);
+            var session = new AppSession(desktop, new ServiceClient(AppProfile.Service), instance);
             session.Start(showWindow: !(desktop.Args ?? []).Contains(AppProfile.HiddenOption));
         }
 
