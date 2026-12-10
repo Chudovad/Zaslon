@@ -3,7 +3,10 @@ using Zaslon.Contracts;
 namespace Zaslon.Service;
 
 /// <summary>Where the service keeps its data, how windows reach it and whom it serves.</summary>
-/// <param name="User">Passed by the installer: the service runs under another account. Null means the current user.</param>
+/// <param name="User">
+/// Passed by the installer: the service runs under another account. A SID on Windows, a uid on macOS.
+/// Null means the current user.
+/// </param>
 internal sealed record ServiceOptions(string DataFolder, ServiceAddress Address, string? User)
 {
     private const string UserOption = "--user";

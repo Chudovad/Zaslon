@@ -6,6 +6,7 @@ namespace Zaslon.Service;
 /// <summary>
 /// Runs a console command with administrator rights. Windows is asked for them when they are missing,
 /// so a plain shortcut is enough to start the command; elsewhere the command has to be run with sudo.
+/// A debug service on macOS runs as the user, so its commands need no more rights than the user has.
 /// </summary>
 internal static class ElevatedCommand
 {
@@ -16,7 +17,7 @@ internal static class ElevatedCommand
 
     public static async Task<int> RunAsync(string[] args, Func<Task<int>> command)
     {
-        if (!Environment.IsPrivilegedProcess)
+        if (NeedsPrivileges && !Environment.IsPrivilegedProcess)
         {
             return OperatingSystem.IsWindows() ? RestartElevated(args) : AskForSudo();
         }
@@ -30,6 +31,12 @@ internal static class ElevatedCommand
 
         return exitCode;
     }
+
+#if DEBUG
+    private static bool NeedsPrivileges => OperatingSystem.IsWindows();
+#else
+    private static bool NeedsPrivileges => true;
+#endif
 
     private static int AskForSudo()
     {
