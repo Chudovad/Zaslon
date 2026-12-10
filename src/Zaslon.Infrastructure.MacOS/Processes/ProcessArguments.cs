@@ -6,15 +6,19 @@ namespace Zaslon.Infrastructure.MacOS.Processes;
 /// <summary>
 /// Reads the command line from KERN_PROCARGS2: the argument count, the executable path, padding,
 /// then the arguments, each ending with a zero byte. Processes of other users need root.
+/// The buffer holds the largest command line the kernel allows, so it is kept for the next reads.
 /// </summary>
 internal static class ProcessArguments
 {
     private static readonly Lazy<int> MaxSize =
         new(() => Sysctl.ReadInt([LibSystem.KernelControl, LibSystem.KernelArgMax]));
 
+    [ThreadStatic]
+    private static byte[]? _buffer;
+
     public static string? Read(int pid)
     {
-        var buffer = new byte[MaxSize.Value];
+        var buffer = _buffer ??= new byte[MaxSize.Value];
         return Sysctl.TryRead([LibSystem.KernelControl, LibSystem.KernelProcessArgs, pid], buffer) is { } length
             ? Parse(buffer.AsSpan(0, length))
             : null;

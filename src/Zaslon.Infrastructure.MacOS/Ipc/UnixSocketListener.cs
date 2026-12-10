@@ -1,6 +1,4 @@
-using System.ComponentModel;
 using System.Net.Sockets;
-using System.Runtime.InteropServices;
 using Zaslon.Application.Abstractions;
 using Zaslon.Infrastructure.MacOS.Native;
 
@@ -8,7 +6,8 @@ namespace Zaslon.Infrastructure.MacOS.Ipc;
 
 /// <summary>
 /// Listens on a Unix socket that anyone may open; the kernel names the user of every connection,
-/// and only root and the protected user are served.
+/// and only root and the protected user are served. Failures are reported as <see cref="IOException"/>,
+/// the same as with a pipe, so the caller retries instead of stopping.
 /// </summary>
 internal sealed class UnixSocketListener(string path, uint protectedUserId) : IClientListener, IDisposable
 {
@@ -17,13 +16,15 @@ internal sealed class UnixSocketListener(string path, uint protectedUserId) : IC
         UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead | UnixFileMode.GroupWrite
         | UnixFileMode.OtherRead | UnixFileMode.OtherWrite;
 
-    private readonly Lazy<Socket> _socket = new(() => Listen(path));
+    /// <summary>Created on first use; a failed attempt is tried again on the next call.</summary>
+    private Socket? _socket;
 
     public async Task<Stream> AcceptAsync(CancellationToken cancellationToken)
     {
+        var socket = _socket ??= Listen(path);
         while (true)
         {
-            var client = await _socket.Value.AcceptAsync(cancellationToken);
+            var client = await AcceptClientAsync(socket, cancellationToken);
             if (IsAllowed(client))
             {
                 return new NetworkStream(client, ownsSocket: true);
@@ -35,9 +36,9 @@ internal sealed class UnixSocketListener(string path, uint protectedUserId) : IC
 
     public void Dispose()
     {
-        if (_socket.IsValueCreated)
+        if (_socket is not null)
         {
-            _socket.Value.Dispose();
+            _socket.Dispose();
             File.Delete(path);
         }
     }
@@ -45,14 +46,19 @@ internal sealed class UnixSocketListener(string path, uint protectedUserId) : IC
     /// <summary>A socket file left by a service that has crashed would make binding fail.</summary>
     private static Socket Listen(string path)
     {
-        File.Delete(path);
         var socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
         try
         {
+            File.Delete(path);
             socket.Bind(new UnixDomainSocketEndPoint(path));
             File.SetUnixFileMode(path, AnyoneMayConnect);
             socket.Listen();
             return socket;
+        }
+        catch (SocketException exception)
+        {
+            socket.Dispose();
+            throw new IOException(exception.Message, exception);
         }
         catch
         {
@@ -61,13 +67,20 @@ internal sealed class UnixSocketListener(string path, uint protectedUserId) : IC
         }
     }
 
-    private bool IsAllowed(Socket client)
+    private static async Task<Socket> AcceptClientAsync(Socket socket, CancellationToken cancellationToken)
     {
-        if (LibSystem.GetPeerId(client.Handle, out var userId, out _) != 0)
+        try
         {
-            throw new Win32Exception(Marshal.GetLastPInvokeError());
+            return await socket.AcceptAsync(cancellationToken);
         }
-
-        return userId is RootUserId || userId == protectedUserId;
+        catch (SocketException exception)
+        {
+            throw new IOException(exception.Message, exception);
+        }
     }
+
+    /// <summary>A client that has already gone has no user, and is not served.</summary>
+    private bool IsAllowed(Socket client) =>
+        LibSystem.GetPeerId(client.Handle, out var userId, out _) == 0
+        && (userId is RootUserId || userId == protectedUserId);
 }

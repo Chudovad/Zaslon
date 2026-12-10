@@ -11,6 +11,9 @@ public sealed class MacNetworkEnvironment(TimeProvider timeProvider) : INetworkE
 {
     private static readonly TimeSpan AdaptersLifetime = TimeSpan.FromSeconds(5);
 
+    /// <summary>Tunnels of VPN clients; the number after the prefix changes on every connection.</summary>
+    private static readonly string[] TunnelPrefixes = ["utun", "ipsec", "ppp"];
+
     private readonly Lock _lock = new();
     private IReadOnlyList<NetworkAdapter> _adapters = [];
     private DateTimeOffset _adaptersExpireAt;
@@ -76,13 +79,25 @@ public sealed class MacNetworkEnvironment(TimeProvider timeProvider) : INetworkE
         !address.IsIPv6LinkLocal && !IPAddress.IsLoopback(address)
         && !(address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork && address.GetAddressBytes() is [169, 254, ..]);
 
-    /// <summary>The interface index changes when a VPN reconnects, which is what an instance is.</summary>
-    private static NetworkAdapter Describe(NetworkInterface adapter, NetworkService? service, bool leadsToInternet) =>
-        new(
+    /// <summary>
+    /// The interface index changes when a VPN reconnects, which is what an instance is.
+    /// A tunnel without a service gets a name without its number, so that the choice finds it after reconnecting.
+    /// </summary>
+    private static NetworkAdapter Describe(NetworkInterface adapter, NetworkService? service, bool leadsToInternet)
+    {
+        var tunnel = TunnelPrefixes.FirstOrDefault(prefix => adapter.Name.StartsWith(prefix, StringComparison.Ordinal));
+        var (name, description) = (service, tunnel) switch
+        {
+            ({ Name: { } serviceName }, _) => (serviceName, adapter.Name),
+            (null, not null) => ($"VPN ({tunnel})", tunnel),
+            _ => (adapter.Name, adapter.Name),
+        };
+        return new NetworkAdapter(
             service is null ? $"if:{adapter.Name}" : $"service:{service.Id}",
-            service?.Name ?? adapter.Name,
-            adapter.Name,
+            name,
+            description,
             adapter.OperationalStatus == OperationalStatus.Up,
             LibSystem.GetInterfaceIndex(adapter.Name),
             leadsToInternet);
+    }
 }

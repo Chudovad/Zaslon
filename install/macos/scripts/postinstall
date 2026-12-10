@@ -20,6 +20,8 @@ fi
 /usr/bin/sed "s/__USER_ID__/$user_id/" "$data/Service/$label.plist" > "$daemon"
 /usr/sbin/chown root:wheel "$daemon"
 /bin/chmod 644 "$daemon"
+# Старая служба могла не успеть выгрузиться в preinstall, а загруженную launchd второй раз не примет.
+/bin/launchctl bootout "system/$label" 2>/dev/null || true
 /bin/launchctl bootstrap system "$daemon"
 
 /bin/launchctl asuser "$user_id" /usr/bin/open -a /Applications/Zaslon.app || true

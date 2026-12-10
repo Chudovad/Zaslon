@@ -21,10 +21,16 @@ internal static class MacProxyReader
         return ProxyParser.Parse(servers.Count > 0, string.Join(';', servers), ReadScript(proxies));
     }
 
-    private static string? ReadServer(CFObject proxies, string prefix, string key) =>
-        proxies.GetInt($"{prefix}Enable") == 1 && proxies.GetString($"{prefix}Proxy") is { Length: > 0 } host
-            ? $"{key}={host}:{proxies.GetInt($"{prefix}Port") ?? 0}"
-            : null;
+    /// <summary>Without a port the address keeps the default port of its scheme.</summary>
+    private static string? ReadServer(CFObject proxies, string prefix, string key)
+    {
+        if (proxies.GetInt($"{prefix}Enable") != 1 || proxies.GetString($"{prefix}Proxy") is not { Length: > 0 } host)
+        {
+            return null;
+        }
+
+        return proxies.GetInt($"{prefix}Port") is { } port ? $"{key}={host}:{port}" : $"{key}={host}";
+    }
 
     /// <summary>Automatic discovery has no script address, but cannot be followed either.</summary>
     private static string? ReadScript(CFObject proxies)

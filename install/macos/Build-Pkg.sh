@@ -15,6 +15,8 @@ package="$root/artifacts/Zaslon-$version-$arch.pkg"
 mkdir -p "$payload/Applications" "$payload/Library/Application Support/Zaslon"
 cp -R "$input/Zaslon.app" "$payload/Applications/"
 cp -R "$input/Service" "$payload/Library/Application Support/Zaslon/"
+# Установщик ставит папке права из пакета: настройки и журнал не должны стать видны всем даже на время обновления.
+chmod 700 "$payload/Library/Application Support/Zaslon"
 
 # Иначе установщик обновит копию Zaslon.app, найденную в другой папке, а не положит её в /Applications.
 pkgbuild --analyze --root "$payload" "$work/components.plist"
