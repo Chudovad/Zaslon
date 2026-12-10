@@ -6,6 +6,8 @@
     <LangVersion>latest</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- Восстановление пакетов читает все платформы службы, и на macOS без этого падает на Windows-проекте. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <!-- Сборка релиза задаёт третье число сама: MSI обновляется, только когда растут первые три. -->
     <Version>1.0.0</Version>
   </PropertyGroup>

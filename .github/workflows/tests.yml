@@ -1,0 +1,38 @@
+# Тесты на Windows и macOS: на каждом PR и перед выпуском релиза.
+name: Тесты
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Тесты
+        run: dotnet test Zaslon.slnx --configuration Release
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      # Решение целиком собирает и проекты под Windows, поэтому тесты запускаются по одному.
+      - name: Тесты
+        run: |
+          for project in tests/*/*.csproj; do
+            dotnet test "$project" --configuration Release
+          done

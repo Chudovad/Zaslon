@@ -161,6 +161,9 @@ dotnet run --project src/Zaslon.Service -f net10.0 -- --unblock
 
 Проверка на живых программах — [docs/CHECKLIST.md](docs/CHECKLIST.md).
 
+На каждом PR тесты запускаются на Windows и macOS
+([.github/workflows/tests.yml](.github/workflows/tests.yml)).
+
 ### Релизы
 
 Каждый пуш в master, который меняет программу, выпускает релиз с установщиками MSI и pkg
