@@ -8,15 +8,20 @@ internal static class CountryNames
     private const string Language = "ru";
 
     /// <summary>"Германия (DE)", or the code alone when the country is unknown.</summary>
-    public static string Describe(string code)
+    public static string Describe(string code) =>
+        FindName(code) is { } name ? $"{name} ({code})" : code;
+
+    /// <summary>An unknown region is rejected on Windows and named by its own code on macOS.</summary>
+    private static string? FindName(string code)
     {
         try
         {
-            return $"{new RegionInfo($"{Language}-{code}").NativeName} ({code})";
+            var name = new RegionInfo($"{Language}-{code}").NativeName;
+            return name.Equals(code, StringComparison.OrdinalIgnoreCase) ? null : name;
         }
         catch (ArgumentException)
         {
-            return code;
+            return null;
         }
     }
 }

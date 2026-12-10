@@ -14,8 +14,8 @@ namespace Zaslon.Application.Tests.Protection;
 
 public sealed class ProtectionEngineTests
 {
-    private const string AppPath = @"C:\app\app.exe";
-    private const string NewAppPath = @"C:\app2\app.exe";
+    private const string AppPath = "C:/app/app.exe";
+    private const string NewAppPath = "C:/app2/app.exe";
 
     private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 1, 1, 12, 0, 0, TimeSpan.Zero));
     private readonly FakeNetwork _network = new();
@@ -33,8 +33,8 @@ public sealed class ProtectionEngineTests
     {
         _processes = new FakeProcesses(_suspender);
         _app = _processes.Start(10, AppPath);
-        _child = _processes.Start(11, @"C:\git\git.exe", parentPid: 10);
-        _other = _processes.Start(20, @"C:\git\git.exe");
+        _child = _processes.Start(11, "C:/git/git.exe", parentPid: 10);
+        _other = _processes.Start(20, "C:/git/git.exe");
         _store.Settings = CreateSettings();
     }
 
@@ -167,7 +167,7 @@ public sealed class ProtectionEngineTests
         var engine = CreateEngine();
         await engine.StartAsync(Token);
 
-        var late = _processes.Start(12, @"C:\node\node.exe", parentPid: 11);
+        var late = _processes.Start(12, "C:/node/node.exe", parentPid: 11);
         await engine.StepAsync(Token);
 
         Assert.True(_processes.IsFrozen(late));
