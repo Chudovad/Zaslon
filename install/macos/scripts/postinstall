@@ -1,0 +1,26 @@
+#!/bin/bash
+# Ставит службу демоном launchd для пользователя, который сейчас вошёл в систему, и открывает окно.
+set -euo pipefail
+
+label=io.github.chudovad.zaslon
+data="/Library/Application Support/Zaslon"
+daemon="/Library/LaunchDaemons/$label.plist"
+user_id="$(/usr/bin/stat -f%u /dev/console)"
+
+if [ "$user_id" -eq 0 ]; then
+    echo "Нет вошедшего пользователя: запустите установку из его сеанса." >&2
+    exit 1
+fi
+
+# Настройки и журнал служба пишет от root, остальным они недоступны.
+/usr/sbin/chown root:wheel "$data"
+/bin/chmod 700 "$data"
+/bin/mkdir -p /Library/Logs/Zaslon
+
+/usr/bin/sed "s/__USER_ID__/$user_id/" "$data/Service/$label.plist" > "$daemon"
+/usr/sbin/chown root:wheel "$daemon"
+/bin/chmod 644 "$daemon"
+/bin/launchctl bootstrap system "$daemon"
+
+/bin/launchctl asuser "$user_id" /usr/bin/open -a /Applications/Zaslon.app || true
+exit 0
