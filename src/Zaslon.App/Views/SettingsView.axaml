@@ -18,6 +18,22 @@
           </StackPanel>
         </Border>
 
+        <Border Classes="card" DataContext="{Binding ClaudeBackup}" x:DataType="vm:ClaudeBackupViewModel">
+          <StackPanel Classes="group">
+            <TextBlock Classes="header" Text="Архив данных Claude" />
+            <CheckBox Content="Каждый день сохранять скиллы, плагины, MCP, память и сессии Claude" IsChecked="{Binding IsEnabled}" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <TextBlock Text="{Binding Folder}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <Button Grid.Column="1" Content="Выбрать папку" Click="OnChooseBackupFolder" />
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+              <Button Content="Сохранить сейчас" Command="{Binding ExportCommand}" />
+              <TextBlock Grid.Column="1" Text="{Binding State}" Classes.error="{Binding HasError}" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </Grid>
+            <TextBlock Classes="hint" TextWrapping="Wrap" Text="Хранится один файл claude-backup.zip: каждый день он заменяется новым. В нём пароли MCP-серверов, храните его как секрет. README внутри объясняет, как вернуть всё в Claude или перенести в Codex и OpenCode." />
+          </StackPanel>
+        </Border>
+
         <Border Classes="card">
           <v:VpnExitView DataContext="{Binding VpnExit}" />
         </Border>

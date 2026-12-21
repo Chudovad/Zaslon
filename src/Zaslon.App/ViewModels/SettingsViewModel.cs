@@ -10,14 +10,17 @@ internal sealed partial class SettingsViewModel : SettingsPageViewModel
     private readonly IAutostart? _autostart;
 
     /// <param name="autostart">Null where starting at sign-in is not supported.</param>
-    public SettingsViewModel(IServiceClient client, IAutostart? autostart) : base(client)
+    public SettingsViewModel(IServiceClient client, IAutostart? autostart, ClaudeBackupViewModel claudeBackup) : base(client)
     {
         _autostart = autostart;
+        ClaudeBackup = claudeBackup;
         VpnExit.Changed += OnEdited;
         client.AdaptersChanged += ReloadAdapters;
     }
 
     public VpnExitViewModel VpnExit { get; } = new();
+
+    public ClaudeBackupViewModel ClaudeBackup { get; }
 
     public IReadOnlyList<CheckModeOption> CheckModes => CheckModeOption.All;
 

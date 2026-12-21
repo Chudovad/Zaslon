@@ -15,7 +15,7 @@ public sealed class SettingsViewModelTests
 
     public SettingsViewModelTests()
     {
-        _page = new SettingsViewModel(_client, autostart: null);
+        _page = new SettingsViewModel(_client, autostart: null, ClaudeBackupTests.CreateViewModel());
         _client.Receive(new ZaslonSettings { Adapters = [new SelectedAdapter(Vpn.Id, Vpn.Name, Vpn.Description)] });
     }
 
