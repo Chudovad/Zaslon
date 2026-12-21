@@ -42,11 +42,20 @@ internal sealed class TrayPresenter : IDisposable
         client.StatusChanged += Update;
         Update();
         TrayIcon.SetIcons(Avalonia.Application.Current!, [_tray]);
+        if (OperatingSystem.IsWindows())
+        {
+            WindowsTrayMenu.Attach(_tray.Menu);
+        }
     }
 
     public void Dispose()
     {
         _client.StatusChanged -= Update;
+        if (OperatingSystem.IsWindows())
+        {
+            WindowsTrayMenu.Detach();
+        }
+
         _tray.Dispose();
     }
 
