@@ -1,4 +1,5 @@
 using Avalonia.Controls.ApplicationLifetimes;
+using Zaslon.App.ClaudeData;
 using Zaslon.App.Notifications;
 using Zaslon.App.Services;
 using Zaslon.App.Texts;
@@ -21,6 +22,9 @@ internal sealed class AppSession
     private readonly NotificationPolicy _notificationPolicy = new(TimeProvider.System);
     private readonly NotificationPresenter _notifications;
     private readonly CancellationTokenSource _closing = new();
+    private readonly ClaudeBackup _claudeBackup = new(
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppProfile.Service.Name, "claude-backup.json"),
+        new ClaudeExporter(ClaudeLocations.Current));
     private bool _isActivationChecked;
     private bool _isSetupShown;
 
@@ -29,7 +33,7 @@ internal sealed class AppSession
         _desktop = desktop;
         _client = client;
         _instance = instance;
-        _window = new MainWindow { DataContext = new MainViewModel(client, CreateAutostart()) };
+        _window = new MainWindow { DataContext = new MainViewModel(client, CreateAutostart(), new ClaudeBackupViewModel(_claudeBackup)) };
         _notifications = new NotificationPresenter(ShowWindow);
         _tray = new TrayPresenter(client, ShowWindow, ExitAsync);
         client.StatusChanged += OnStatusChanged;
@@ -40,6 +44,7 @@ internal sealed class AppSession
     {
         _ = _client.RunAsync(_closing.Token);
         _ = _instance.ListenAsync(ShowWindow, _closing.Token);
+        _ = _claudeBackup.RunAsync(_closing.Token);
         if (showWindow)
         {
             ShowWindow();

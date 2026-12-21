@@ -8,14 +8,14 @@ internal sealed partial class MainViewModel : ObservableObject
 {
     private readonly IServiceClient _client;
 
-    public MainViewModel(IServiceClient client, IAutostart? autostart)
+    public MainViewModel(IServiceClient client, IAutostart? autostart, ClaudeBackupViewModel claudeBackup)
     {
         _client = client;
         Setup = new SetupViewModel(client);
         Status = new StatusViewModel(client);
         Programs = new ProgramsViewModel(client);
         Allowed = new AllowedViewModel(client);
-        Settings = new SettingsViewModel(client, autostart);
+        Settings = new SettingsViewModel(client, autostart, claudeBackup);
         Journal = new JournalViewModel(client);
         client.StatusChanged += Update;
     }
