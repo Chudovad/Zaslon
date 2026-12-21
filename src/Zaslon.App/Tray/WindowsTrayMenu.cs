@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using Avalonia.Controls;
+using Avalonia.Styling;
 using Avalonia.Threading;
 
 namespace Zaslon.App.Tray;
@@ -26,6 +27,8 @@ internal static unsafe partial class WindowsTrayMenu
     private const uint PopupItem = 0x10;
     private const uint SeparatorItem = 0x800;
     private const uint RightButtonAndReturnCommand = 0x2 | 0x100;
+    private const int ForceDarkMode = 2;
+    private const int ForceLightMode = 3;
 
     private static NativeMenu? s_menu;
     private static nint s_window;
@@ -84,6 +87,7 @@ internal static unsafe partial class WindowsTrayMenu
 
     private static void Show(nint window, NativeMenu menu)
     {
+        ApplyTheme();
         var items = new List<NativeMenuItem>();
         var handle = Build(menu, items);
         try
@@ -103,6 +107,19 @@ internal static unsafe partial class WindowsTrayMenu
         {
             DestroyMenu(handle);
         }
+    }
+
+    private static void ApplyTheme()
+    {
+        // The theme of native menus has no public API; these exports of uxtheme exist since Windows 10 1903.
+        if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 18362))
+        {
+            return;
+        }
+
+        var isDark = Avalonia.Application.Current?.ActualThemeVariant == ThemeVariant.Dark;
+        SetPreferredAppMode(isDark ? ForceDarkMode : ForceLightMode);
+        FlushMenuThemes();
     }
 
     private static nint Build(NativeMenu menu, List<NativeMenuItem> items)
@@ -135,6 +152,12 @@ internal static unsafe partial class WindowsTrayMenu
         items.Add(item);
         AppendMenuW(handle, flags, (nuint)items.Count, item.Header);
     }
+
+    [LibraryImport("uxtheme.dll", EntryPoint = "#135")]
+    private static partial int SetPreferredAppMode(int mode);
+
+    [LibraryImport("uxtheme.dll", EntryPoint = "#136")]
+    private static partial void FlushMenuThemes();
 
     [LibraryImport("kernel32.dll")]
     private static partial uint GetCurrentThreadId();
